@@ -97,6 +97,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 uploads — READY FOR REVIEW
 
 - Branch: `feature/phase-6-uploads`
+- Implementation commit: `d5dadd2`
 - Not merged
 - Owner upload for JPEG, PNG, and WebP images up to 2 MB, and PDF resumes up to 5 MB
 - The file signature has to match the extension

@@ -124,6 +124,7 @@ No private company URLs, credentials, or infrastructure details.
 **Editing commit:** `34c76af` on `origin/main`
 **Uploads status:** READY FOR REVIEW
 **Uploads branch:** `feature/phase-6-uploads`
+**Uploads commit:** `d5dadd2`
 **Not merged.**
 The design is `docs/PHASE_6_DESIGN.md`. Publishing and the dashboard stay `NOT STARTED`.
 
