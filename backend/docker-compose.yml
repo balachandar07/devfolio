@@ -1,0 +1,10 @@
+# Optional local PostgreSQL. The password is for this local database only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: devfolio
+      POSTGRES_PASSWORD: devfolio
+      POSTGRES_DB: devfolio
+    ports:
+      - "5432:5432"

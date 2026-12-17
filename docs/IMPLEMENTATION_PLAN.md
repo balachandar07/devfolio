@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 5 is `MERGED` on `origin/main` at `5062d9d`. The Phase 6 design is `READY FOR REVIEW` on `feature/phase-6-design` and is not merged. No backend code is included. Implementation stays `NOT STARTED` until the design is approved.
+Phase 6 design is `MERGED` on `origin/main` at `aee07cd`. Backend foundation is `READY FOR REVIEW` on `feature/phase-6-backend-foundation` and is not merged. Authentication, editing, uploads, publishing, and the dashboard stay `NOT STARTED`.
 
 ## Current repository
 

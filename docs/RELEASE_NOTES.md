@@ -60,11 +60,18 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - LinkedIn profile URL, education dates, Aionion duties, availability, and public project URLs are still unknown
 - Canonical URL remains `http://localhost:3000` until `NEXT_PUBLIC_SITE_URL` is set
 
-## Phase 6 design — READY FOR REVIEW
+## Phase 6 design — MERGED
 
 - Branch: `feature/phase-6-design`
+- Merge commit: `aee07cd` on `origin/main`
 - Implementation commit: `76d102d`
+- Technical design in `docs/PHASE_6_DESIGN.md`
+
+## Phase 6 backend foundation — READY FOR REVIEW
+
+- Branch: `feature/phase-6-backend-foundation`
 - Not merged
-- Technical design only, in `docs/PHASE_6_DESIGN.md`
-- No backend code, database, or dashboard
-- The static `portfolio.json` site keeps working without an API
+- Adds the FastAPI app, SQLAlchemy models, initial Alembic migration, optional local PostgreSQL compose file, and `GET /api/v1/health`
+- The health check does not connect to the database
+- The Next.js site still builds from `portfolio.json` when `NEXT_PUBLIC_API_URL` is unset
+- No registration, editing, uploads, or publishing routes
