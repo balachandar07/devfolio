@@ -40,6 +40,7 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 
 **Status:** READY FOR REVIEW  
 **Branch:** `feature/phase-2-portfolio-sections`  
+**Commit:** `7a0107c`  
 **Goal:** Close gaps in the sections that already exist. Do not rebuild them.  
 **Not merged.** The status stays `READY FOR REVIEW` until the commit is on `origin/main`.
 

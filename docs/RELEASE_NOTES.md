@@ -11,6 +11,7 @@
 ## Phase 2 — READY FOR REVIEW
 
 - Branch: `feature/phase-2-portfolio-sections`
+- Implementation commit: `7a0107c`
 - Not merged. Do not treat this phase as released.
 - Adds tests for About, Skills, Projects, Experience, Education, Contact, footer, resume, and the seven navigation hashes
 - Footer copyright year follows the current calendar year and keeps an earlier configured start year as a range
