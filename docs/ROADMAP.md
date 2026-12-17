@@ -121,6 +121,7 @@ No private company URLs, credentials, or infrastructure details.
 **Authentication commit:** `755daa2` on `origin/main`
 **Editing status:** READY FOR REVIEW
 **Editing branch:** `feature/phase-6-portfolio-crud`
+**Editing commit:** `7d4a4ee`
 **Not merged.**
 The design is `docs/PHASE_6_DESIGN.md`. Uploads, publishing, and the dashboard stay `NOT STARTED`.
 

@@ -88,6 +88,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 portfolio editing — READY FOR REVIEW
 
 - Branch: `feature/phase-6-portfolio-crud`
+- Implementation commit: `7d4a4ee`
 - Not merged
 - Owner routes for profile, site, socials, skills, projects, experience, and education
 - Validation follows the existing portfolio field rules
