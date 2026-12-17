@@ -41,6 +41,7 @@
 ## Phase 5 — READY FOR REVIEW
 
 - Branch: `feature/phase-5-open-source-release`
+- Implementation commit: `93a1a7a`
 - Not merged
 - README for a first-time fork, with light and dark screenshots of the running sample
 - `CONTRIBUTING.md`, `SECURITY.md`, issue templates, and a pull request template

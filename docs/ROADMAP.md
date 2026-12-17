@@ -93,6 +93,7 @@ No new dependency unless an existing tool cannot do the job.
 
 **Status:** READY FOR REVIEW
 **Branch:** `feature/phase-5-open-source-release`
+**Commit:** `93a1a7a`
 **Not merged.**
 **Goal:** A beginner can fork DevFolio, replace the sample owner, and deploy it.
 
