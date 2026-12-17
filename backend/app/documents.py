@@ -27,36 +27,45 @@ def draft_document(session: Session, portfolio: Portfolio) -> dict[str, object]:
         "theme": portfolio.theme,
         "sectionOrder": portfolio.section_order,
         "sections": portfolio.sections,
-        "skills": [{"name": item.name, "icon": item.icon, "items": item.items} for item in skills],
-        "projects": [_project(item) for item in projects],
-        "experience": [
-            {
-                "role": item.role,
-                "organization": item.organization,
-                "location": item.location,
-                "start": item.start,
-                "end": item.end,
-                "summary": item.summary,
-                "highlights": item.highlights,
-            }
-            for item in experience
-        ],
-        "education": [
-            {
-                "credential": item.credential,
-                "organization": item.organization,
-                "location": item.location,
-                "start": item.start,
-                "end": item.end,
-                "summary": item.summary,
-            }
-            for item in education
-        ],
+        "skills": [skill_document(item) for item in skills],
+        "projects": [project_document(item) for item in projects],
+        "experience": [experience_document(item) for item in experience],
+        "education": [education_document(item) for item in education],
     }
 
 
-def _project(item: Project) -> dict[str, object]:
+def skill_document(item: SkillGroup) -> dict[str, object]:
+    return {"id": str(item.id), "name": item.name, "icon": item.icon, "items": item.items}
+
+
+def experience_document(item: ExperienceItem) -> dict[str, object]:
+    return {
+        "id": str(item.id),
+        "role": item.role,
+        "organization": item.organization,
+        "location": item.location,
+        "start": item.start,
+        "end": item.end,
+        "summary": item.summary,
+        "highlights": item.highlights,
+    }
+
+
+def education_document(item: EducationItem) -> dict[str, object]:
+    return {
+        "id": str(item.id),
+        "credential": item.credential,
+        "organization": item.organization,
+        "location": item.location,
+        "start": item.start,
+        "end": item.end,
+        "summary": item.summary,
+    }
+
+
+def project_document(item: Project) -> dict[str, object]:
     document: dict[str, object] = {
+        "id": str(item.id),
         "name": item.name,
         "summary": item.summary,
         "technologies": item.technologies,

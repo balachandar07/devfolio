@@ -34,6 +34,8 @@ Health check: [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1
 
 `POST /api/v1/auth/register` takes an email and a password of at least 8 characters. It stores an Argon2id hash and creates one unpublished portfolio. `POST /api/v1/auth/login` returns a bearer token. Unknown emails and wrong passwords use the same error. `GET /api/v1/portfolio` requires that token and returns only the caller's draft.
 
+The same token can update profile, site, socials, skills, projects, experience, and education. Another user's item id returns 404. Uploads and publishing are not included yet.
+
 ## Tests
 
 ```bash

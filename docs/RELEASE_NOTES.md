@@ -76,12 +76,21 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - The health check does not connect to the database
 - The Next.js site still builds from `portfolio.json` when `NEXT_PUBLIC_API_URL` is unset
 
-## Phase 6 authentication — READY FOR REVIEW
+## Phase 6 authentication — MERGED
 
 - Branch: `feature/phase-6-authentication`
+- Merge commit: `755daa2` on `origin/main`
 - Implementation commit: `d0c6550`
-- Not merged
 - Adds registration, login, Argon2id password hashes, and JWT access tokens
 - Unknown emails and wrong passwords return the same error
 - `GET /api/v1/portfolio` requires the caller's token and does not reveal another user's draft
-- No editing, upload, or publishing routes
+
+## Phase 6 portfolio editing — READY FOR REVIEW
+
+- Branch: `feature/phase-6-portfolio-crud`
+- Implementation commit: `7d4a4ee`
+- Not merged
+- Owner routes for profile, site, socials, skills, projects, experience, and education
+- Validation follows the existing portfolio field rules
+- Another user's item id returns 404
+- No uploads or publishing routes

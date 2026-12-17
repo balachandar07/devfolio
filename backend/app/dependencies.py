@@ -35,6 +35,14 @@ def portfolio_for_owner(session: Session, user: User, portfolio_id: uuid.UUID) -
     return portfolio
 
 
+def child_for_owner(session: Session, model: type, user: User, item_id: uuid.UUID):
+    item = session.get(model, item_id)
+    portfolio = session.get(Portfolio, getattr(item, "portfolio_id", None)) if item is not None else None
+    if item is None or portfolio is None or portfolio.user_id != user.id:
+        raise HTTPException(status_code=404, detail="Not found")
+    return item
+
+
 def get_owned_portfolio(
     user: Annotated[User, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_session)],
