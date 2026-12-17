@@ -1,0 +1,120 @@
+{
+  "site": {
+    "brand": "DevFolio",
+    "title": "Example Developer | Portfolio",
+    "description": "Replace this description with a short summary of your work.",
+    "keywords": ["Example Developer", "portfolio"],
+    "copyrightYear": "2026",
+    "logo": "/icons/logo.svg"
+  },
+  "profile": {
+    "name": "Example Developer",
+    "designation": "Software Engineer",
+    "introduction": "Replace this introduction with your own summary.",
+    "about": ["Replace this paragraph with your background."],
+    "location": "City, Country",
+    "availableForOpportunities": false,
+    "availabilityLabel": "Open to opportunities",
+    "unavailableLabel": "Availability not listed",
+    "image": "/images/balachandar.jpg",
+    "imageAlt": "Portrait of Example Developer",
+    "resumeUrl": "/resume/bala_resume_07.pdf",
+    "resumeLabel": "Download Resume",
+    "projectsLabel": "View Projects"
+  },
+  "socials": {
+    "github": "https://example.com/github",
+    "linkedin": "https://example.com/linkedin",
+    "email": "developer@example.com",
+    "additional": [
+      {
+        "label": "Website",
+        "href": "https://example.com"
+      }
+    ]
+  },
+  "sections": {
+    "home": {
+      "id": "home",
+      "label": "Home"
+    },
+    "about": {
+      "id": "about",
+      "label": "About",
+      "eyebrow": "About",
+      "title": "About",
+      "description": "A short description of this section."
+    },
+    "skills": {
+      "id": "skills",
+      "label": "Skills",
+      "eyebrow": "Skills",
+      "title": "Skills",
+      "description": "Group your skills by category."
+    },
+    "projects": {
+      "id": "projects",
+      "label": "Projects",
+      "eyebrow": "Projects",
+      "title": "Projects",
+      "description": "Selected work."
+    },
+    "experience": {
+      "id": "experience",
+      "label": "Experience",
+      "eyebrow": "Experience",
+      "title": "Experience",
+      "description": "Roles and dates."
+    },
+    "education": {
+      "id": "education",
+      "label": "Education",
+      "eyebrow": "Education",
+      "title": "Education",
+      "description": "Formal education."
+    },
+    "contact": {
+      "id": "contact",
+      "label": "Contact",
+      "eyebrow": "Contact",
+      "title": "Contact",
+      "description": "How to get in touch."
+    }
+  },
+  "skills": [
+    {
+      "name": "Programming",
+      "icon": "code",
+      "items": ["Example language"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Example Project",
+      "summary": "Replace this summary. Leave liveUrl and repositoryUrl out until you have public links.",
+      "technologies": ["Example"],
+      "image": "/images/projects/cloud-protect.svg",
+      "imageAlt": "Abstract illustration for the example project"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Example Role",
+      "organization": "Example Company",
+      "location": "City, Country",
+      "start": "January 2024",
+      "end": "Present",
+      "summary": "Describe only work you can share."
+    }
+  ],
+  "education": [
+    {
+      "credential": "Example Degree",
+      "organization": "Example University",
+      "location": "City, Country",
+      "start": "Not listed",
+      "end": "Not listed",
+      "summary": "Example Degree, Example University."
+    }
+  ]
+}

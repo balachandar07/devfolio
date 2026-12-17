@@ -139,6 +139,25 @@ describe("core components", () => {
       "https://www.linkedin.com/in/balachandar",
     );
     expect(screen.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("rel", "noopener noreferrer");
+
+    rerender(
+      <SocialLinks
+        socials={{
+          ...socials,
+          linkedin: "https://www.linkedin.com/in/balachandar",
+          additional: [
+            { label: "Website", href: "https://example.com" },
+            { label: "Mastodon", href: "https://example.org/profile" },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.queryByRole("link", { name: "Website" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mastodon" })).toHaveAttribute(
+      "href",
+      "https://example.org/profile",
+    );
   });
 
   it("keeps the configured LinkedIn placeholder out of contact and the footer", () => {

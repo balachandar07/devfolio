@@ -8,7 +8,7 @@ import {
   type SectionId,
 } from "@/types/portfolio";
 
-const requiredText = z.string().trim().min(1, "Required");
+const requiredText = z.string().trim().min(1, "Enter a value");
 
 const httpUrl = requiredText.refine((value) => {
   try {
@@ -17,7 +17,7 @@ const httpUrl = requiredText.refine((value) => {
   } catch {
     return false;
   }
-}, "Must be an http(s) URL");
+}, "Enter an http or https URL");
 
 const assetPath = requiredText.refine((value) => {
   if (value.startsWith("/") && !value.startsWith("//") && !value.includes("..")) {
@@ -30,21 +30,23 @@ const assetPath = requiredText.refine((value) => {
   } catch {
     return false;
   }
-}, "Must be a root-relative path or an http(s) URL");
+}, "Use a root-relative path or an http or https URL");
 
 const email = requiredText.refine(
   (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
-  "Must be an email address",
+  "Enter an email address",
 );
 
-const locale = requiredText.regex(/^[a-z]{2}(?:-[A-Z]{2})?$/, "Must be a locale such as en or en-US");
+const locale = requiredText.regex(/^[a-z]{2}(?:-[A-Z]{2})?$/, "Use a locale such as en or en-US");
+
+const enabledFlag = z.boolean({ error: "Choose true or false" }).default(true);
 
 function contentSection<T extends Exclude<SectionId, "home">>(id: T) {
   return z
     .object({
       id: z.literal(id),
       label: requiredText,
-      enabled: z.boolean(),
+      enabled: enabledFlag,
       eyebrow: requiredText,
       title: requiredText,
       description: requiredText,
@@ -78,10 +80,10 @@ export const portfolioSchema = z
         brand: requiredText,
         title: requiredText,
         description: requiredText,
-        url: httpUrl,
-        locale,
-        keywords: z.array(requiredText).min(1),
-        copyrightYear: requiredText.regex(/^\d{4}$/, "Must be a four-digit year"),
+        url: httpUrl.default("http://localhost:3000"),
+        locale: locale.default("en"),
+        keywords: z.array(requiredText).min(1, "Add at least one keyword"),
+        copyrightYear: requiredText.regex(/^\d{4}$/, "Enter a four-digit year"),
         logo: assetPath,
         sampleNotice: requiredText.optional(),
       })
@@ -108,27 +110,39 @@ export const portfolioSchema = z
         github: httpUrl,
         linkedin: httpUrl,
         email,
+        additional: z
+          .array(
+            z
+              .object({
+                label: requiredText,
+                href: httpUrl,
+              })
+              .strict(),
+          )
+          .default(() => []),
       })
       .strict(),
     theme: z
       .object({
-        defaultMode: z.enum(themeModes),
-        preset: z.enum(themePresets),
+        defaultMode: z.enum(themeModes, { error: "Choose light, dark, or system" }).default("system"),
+        preset: z.enum(themePresets, { error: "Choose a supported theme preset" }).default("indigo"),
       })
-      .strict(),
+      .strict()
+      .default({ defaultMode: "system", preset: "indigo" }),
     sectionOrder: z
       .array(z.enum(sectionIds))
-      .length(sectionIds.length)
+      .length(sectionIds.length, "List each section exactly once")
       .refine((order) => new Set(order).size === sectionIds.length, {
         message: "List each section exactly once",
-      }),
+      })
+      .default(() => [...sectionIds]),
     sections: z
       .object({
         home: z
           .object({
             id: z.literal("home"),
             label: requiredText,
-            enabled: z.boolean(),
+            enabled: enabledFlag,
           })
           .strict(),
         about: contentSection("about"),
@@ -144,23 +158,23 @@ export const portfolioSchema = z
         .object({
           name: requiredText,
           icon: z.enum(skillIconNames),
-          items: z.array(requiredText).min(1),
+          items: z.array(requiredText).min(1, "Add at least one skill"),
         })
         .strict(),
-    ),
+    ).default(() => []),
     projects: z.array(
       z
         .object({
           name: requiredText,
           summary: requiredText,
-          technologies: z.array(requiredText).min(1),
+          technologies: z.array(requiredText).min(1, "Add at least one technology"),
           image: assetPath,
           imageAlt: requiredText,
           liveUrl: httpUrl.optional(),
           repositoryUrl: httpUrl.optional(),
         })
         .strict(),
-    ),
+    ).default(() => []),
     experience: z.array(
       z
         .object({
@@ -170,10 +184,10 @@ export const portfolioSchema = z
           start: requiredText,
           end: requiredText,
           summary: requiredText,
-          highlights: z.array(requiredText),
+          highlights: z.array(requiredText).default(() => []),
         })
         .strict(),
-    ),
+    ).default(() => []),
     education: z.array(
       z
         .object({
@@ -185,7 +199,7 @@ export const portfolioSchema = z
           summary: requiredText,
         })
         .strict(),
-    ),
+    ).default(() => []),
   })
   .strict();
 

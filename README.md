@@ -33,7 +33,7 @@ Open [http://localhost:3000](http://localhost:3000) for the dev server.
 
 ## Personalize
 
-1. Replace the sample fields in [`src/config/portfolio.json`](src/config/portfolio.json).
+1. Replace the sample fields in [`src/config/portfolio.json`](src/config/portfolio.json). Every field is documented in [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md). [`examples/portfolio.example.json`](examples/portfolio.example.json) is a copy-ready starting point and is not loaded by the app.
 2. Replace the portrait, project images, logo, and resume under `public/`. Keep the paths in the JSON aligned with those files, or point `image` and `resumeUrl` at your own `http(s)` URLs.
 3. Replace `socials.linkedin` with a full `https://www.linkedin.com/in/...` profile URL when you have one. An `example.com` value, or a LinkedIn URL with no profile slug, stays hidden. `site.sampleNotice` is optional and is omitted from this profile.
 4. Run `npm run dev`. If the JSON does not match the schema, the error lists the field path.

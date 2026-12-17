@@ -46,10 +46,16 @@ export interface Profile {
   projectsLabel: string;
 }
 
+export interface SocialLink {
+  label: string;
+  href: string;
+}
+
 export interface Socials {
   github: string;
   linkedin: string;
   email: string;
+  additional?: SocialLink[];
 }
 
 export interface ThemeConfig {

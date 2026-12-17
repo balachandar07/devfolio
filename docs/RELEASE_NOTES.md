@@ -8,15 +8,24 @@
 - Config-driven sections, Zod validation, light and dark themes, SEO metadata, resume download
 - No breaking changes
 
-## Phase 2 — READY FOR REVIEW
+## Phase 2 — MERGED
 
 - Branch: `feature/phase-2-portfolio-sections`
+- Merge commit: `837befd` on `origin/main`
 - Implementation commit: `7a0107c`
-- Not merged. Do not treat this phase as released.
 - Adds tests for About, Skills, Projects, Experience, Education, Contact, footer, resume, and the seven navigation hashes
 - Footer copyright year follows the current calendar year and keeps an earlier configured start year as a range
 - Corrects `docs/architecture.md` so the backend is Phase 6, not Phase 2
 - No schema change, no new dependency, and no change to the Balachandar profile facts
+
+## Phase 3 — READY FOR REVIEW
+
+- Branch: `feature/phase-3-configuration-engine`
+- Not merged
+- Adds defaults for theme, section order, section visibility, empty collections, and extra social links
+- Documents every field in `docs/CONFIGURATION.md`
+- Adds `examples/portfolio.example.json`
+- The Balachandar configuration still validates without a migration
 
 ### Known limits
 
