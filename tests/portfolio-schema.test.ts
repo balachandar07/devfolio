@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import rawPortfolio from "@/config/portfolio.json";
@@ -20,6 +20,7 @@ describe("portfolio configuration", () => {
     expect(portfolio.socials.github).toBe("https://github.com/balachandar07");
     expect(portfolio.profile.resumeUrl).toBe("/resume/bala_resume_07.pdf");
     expect(portfolio.theme.defaultMode).toBe("system");
+    expect(portfolio.socials.additional).toEqual([]);
     expect(getNavigation(portfolio).map((item) => item.label)).toEqual([
       "Home",
       "About",
@@ -177,5 +178,77 @@ describe("portfolio configuration", () => {
     } else {
       process.env.NEXT_PUBLIC_SITE_URL = previous;
     }
+  });
+
+  it("fills omitted optional fields without changing the Balachandar profile", () => {
+    const draft = clonePortfolio();
+    delete draft.theme;
+    delete draft.sectionOrder;
+    delete (draft.site as { url?: string }).url;
+    delete (draft.site as { locale?: string }).locale;
+    delete (draft.sections as { home: { enabled?: boolean } }).home.enabled;
+    const experience = draft.experience as Array<{ highlights?: string[] }>;
+    delete experience[0]?.highlights;
+    delete draft.skills;
+
+    const portfolio = parsePortfolio(draft);
+
+    expect(portfolio.profile.name).toBe("Balachandar S");
+    expect(portfolio.site.url).toBe("http://localhost:3000");
+    expect(portfolio.site.locale).toBe("en");
+    expect(portfolio.theme).toEqual({ defaultMode: "system", preset: "indigo" });
+    expect(portfolio.sectionOrder).toEqual([
+      "home",
+      "about",
+      "skills",
+      "projects",
+      "experience",
+      "education",
+      "contact",
+    ]);
+    expect(portfolio.sections.home.enabled).toBe(true);
+    expect(portfolio.experience[0]?.highlights).toEqual([]);
+    expect(portfolio.skills).toEqual([]);
+    expect(portfolio.socials.additional).toEqual([]);
+  });
+
+  it("rejects an empty project URL and accepts a missing one", () => {
+    const emptyUrl = clonePortfolio();
+    (emptyUrl.projects as Array<{ liveUrl?: string }>)[0]!.liveUrl = "";
+    expect(() => parsePortfolio(emptyUrl)).toThrow(/projects\.0\.liveUrl/);
+
+    const missingUrl = clonePortfolio();
+    delete (missingUrl.projects as Array<{ liveUrl?: string }>)[0]?.liveUrl;
+    expect(parsePortfolio(missingUrl).projects[0]?.liveUrl).toBeUndefined();
+  });
+
+  it("rejects an unsupported URL scheme with a field path", () => {
+    const draft = clonePortfolio();
+    (draft.socials as { github: string }).github = "ftp://example.com/repo";
+
+    expect(() => parsePortfolio(draft)).toThrow(/socials\.github/);
+    expect(() => parsePortfolio(draft)).toThrow(/http or https URL/);
+  });
+
+  it("follows a reordered section list", () => {
+    const draft = clonePortfolio();
+    draft.sectionOrder = ["contact", "home", "about", "skills", "projects", "experience", "education"];
+
+    expect(getNavigation(parsePortfolio(draft)).map((item) => item.id)[0]).toBe("contact");
+  });
+
+  it("accepts the example configuration", () => {
+    const example = JSON.parse(
+      readFileSync(path.join(process.cwd(), "examples/portfolio.example.json"), "utf8"),
+    ) as unknown;
+    const portfolio = parsePortfolio(example);
+
+    expect(portfolio.profile.name).toBe("Example Developer");
+    expect(portfolio.site.url).toBe("http://localhost:3000");
+    expect(portfolio.theme.preset).toBe("indigo");
+    expect(portfolio.experience[0]?.highlights).toEqual([]);
+    expect(portfolio.socials.additional).toEqual([
+      { label: "Website", href: "https://example.com" },
+    ]);
   });
 });

@@ -1,5 +1,5 @@
-import { Github, Linkedin, Mail } from "lucide-react";
-import { externalLinkProps, isConfiguredLinkedInUrl, mailtoHref } from "@/lib/links";
+import { Github, Link2, Linkedin, Mail } from "lucide-react";
+import { externalLinkProps, isConfiguredLinkedInUrl, isReservedExampleUrl, mailtoHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import type { Socials } from "@/types/portfolio";
 
@@ -18,6 +18,9 @@ export function SocialLinks({ socials, className }: SocialLinksProps) {
       ? [{ href: socials.linkedin, label: "LinkedIn", icon: Linkedin }]
       : []),
     { href: mailtoHref(socials.email), label: "Email", icon: Mail },
+    ...(socials.additional ?? [])
+      .filter((link) => !isReservedExampleUrl(link.href))
+      .map((link) => ({ href: link.href, label: link.label, icon: Link2 })),
   ];
 
   return (

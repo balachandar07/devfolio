@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 2 is `READY FOR REVIEW` on `feature/phase-2-portfolio-sections`. It is not merged. Phases 3–6 stay `NOT STARTED` until the previous phase is on `origin/main`.
+Phase 2 is `MERGED` on `origin/main` at `837befd`. Phase 3 is `READY FOR REVIEW` on `feature/phase-3-configuration-engine` and is not merged. Phases 4–6 stay `NOT STARTED`.
 
 ## Current repository
 
