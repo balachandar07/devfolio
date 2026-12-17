@@ -34,6 +34,16 @@ def get_engine() -> Engine:
                 connect_args={"check_same_thread": False},
                 poolclass=StaticPool,
             )
+        elif url.startswith("postgresql"):
+            # pool_pre_ping drops connections Neon closed while a Render service was idle.
+            _engine = create_engine(
+                url,
+                pool_pre_ping=True,
+                pool_recycle=300,
+                pool_size=5,
+                max_overflow=5,
+                connect_args={"connect_timeout": 10},
+            )
         else:
             _engine = create_engine(url, pool_pre_ping=True)
     return _engine

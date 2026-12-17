@@ -112,12 +112,24 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - `/builder` signs in and edits profile, site, socials, skills, projects, experience, education, and uploads
 - With `NEXT_PUBLIC_API_URL` unset, the builder does not call the API
 
-## Phase 6 publishing — READY FOR REVIEW
+## Phase 6 publishing — MERGED
 
 - Branch: `feature/phase-6-publishing`
+- Merge commit: `19dfdd7` on `origin/main`
 - Implementation commit: `fc57bb6`
-- Not merged
 - Publish and unpublish a complete draft
 - `GET /api/v1/public/{slug}` returns only a published document, without owner ids
 - The public page uses that document when the API URL and slug are set
 - A missing, unpublished, unreachable, or invalid document falls back to `portfolio.json`
+
+## Production hosting — READY FOR REVIEW
+
+- Branch: `feature/production-deployment-readiness`
+- Not merged
+- Render start command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` from `backend/`
+- Neon URLs use the psycopg driver, and a remote host requires SSL
+- Production uploads go to a private R2 bucket and are served with short-lived presigned URLs
+- Draft uploads stay private until the published portfolio includes them
+- `GET /api/v1/ready` checks the database without returning the connection string
+- The static `portfolio.json` site still builds when the API URL is unset
+- No GitHub Release and no claim that a live provider deployment has been verified

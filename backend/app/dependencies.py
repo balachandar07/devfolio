@@ -13,6 +13,18 @@ from app.security import read_user_id
 _bearer = HTTPBearer(auto_error=False)
 
 
+def get_optional_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    session: Annotated[Session, Depends(get_session)],
+) -> User | None:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        return None
+    user_id = read_user_id(credentials.credentials)
+    if user_id is None:
+        return None
+    return session.get(User, user_id)
+
+
 def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     session: Annotated[Session, Depends(get_session)],

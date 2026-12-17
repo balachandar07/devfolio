@@ -1,0 +1,10 @@
+# Render reads this from the repository root. Secrets are set in the Render dashboard, not here.
+services:
+  - type: web
+    name: devfolio-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install .
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health

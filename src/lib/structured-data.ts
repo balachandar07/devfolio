@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from "@/lib/assets";
 import { isConfiguredLinkedInUrl, isExternalHref, isReservedExampleUrl } from "@/lib/links";
 import type { Portfolio } from "@/types/portfolio";
 
@@ -28,7 +29,7 @@ export function buildPersonJsonLd(portfolio: Portfolio, siteUrl: string) {
     jobTitle: portfolio.profile.designation,
     description: portfolio.profile.introduction,
     email: portfolio.socials.email,
-    image: absoluteAssetUrl(siteUrl, portfolio.profile.image),
+    image: absoluteAssetUrl(siteUrl, resolveAssetUrl(portfolio.profile.image)),
     url: siteUrl,
     address: {
       "@type": "Place",

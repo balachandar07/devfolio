@@ -58,8 +58,11 @@ def test_owner_can_upload_an_image_or_resume(client: TestClient) -> None:
     assert "portrait" not in image_body["url"]
     assert "bala_resume" not in resume.json()["url"]
 
-    download = client.get(image_body["url"])
+    download = client.get(image_body["url"], headers=headers)
+    hidden = client.get(image_body["url"])
 
+    assert hidden.status_code == 404
+    assert b"\x89PNG" not in hidden.content
     assert download.status_code == 200
     assert download.content == PNG
     assert download.headers["content-type"].startswith("image/png")
@@ -111,3 +114,117 @@ def test_webp_is_accepted_and_unknown_names_are_not_served(client: TestClient) -
     assert created.json()["mediaType"] == "image/webp"
     assert client.get("/api/v1/uploads/not-a-real-file.png").status_code == 404
     assert client.get("/api/v1/uploads/../pyproject.toml").status_code == 404
+
+
+def test_draft_upload_is_private_until_the_published_portfolio_uses_it(client: TestClient) -> None:
+    headers = auth_header(client)
+    created = client.post(
+        "/api/v1/uploads",
+        headers=headers,
+        files={"file": ("portrait.png", PNG, "image/png")},
+    )
+    url = created.json()["url"]
+    client.post("/api/v1/auth/register", json={"email": "bea@example.com", "password": "correct-horse"})
+    bea = client.post(
+        "/api/v1/auth/login",
+        json={"email": "bea@example.com", "password": "correct-horse"},
+    ).json()["access_token"]
+
+    assert client.get(url, headers={"Authorization": f"Bearer {bea}"}).status_code == 404
+
+    order = ["home", "about", "skills", "projects", "experience", "education", "contact"]
+    profile = {
+        "name": "Example Dev",
+        "designation": "Engineer",
+        "introduction": "Builds software.",
+        "about": ["One paragraph."],
+        "location": "India",
+        "availableForOpportunities": False,
+        "availabilityLabel": "Open",
+        "unavailableLabel": "Not listed",
+        "image": url,
+        "imageAlt": "Portrait",
+        "resumeUrl": "/resume/example.pdf",
+        "resumeLabel": "Resume",
+        "projectsLabel": "Projects",
+    }
+    sections = {
+        section_id: {"id": section_id, "label": section_id.title(), "enabled": True}
+        | ({"eyebrow": "Eyebrow", "title": "Title", "description": "Description"} if section_id != "home" else {})
+        for section_id in order
+    }
+    assert client.put("/api/v1/portfolio/profile", headers=headers, json=profile).status_code == 200
+    assert (
+        client.put(
+            "/api/v1/portfolio/site",
+            headers=headers,
+            json={
+                "site": {
+                    "brand": "DevFolio",
+                    "title": "Example Dev | Engineer",
+                    "description": "A portfolio.",
+                    "keywords": ["python"],
+                    "copyrightYear": "2026",
+                    "logo": "/icons/logo.svg",
+                },
+                "sectionOrder": order,
+                "sections": sections,
+            },
+        ).status_code
+        == 200
+    )
+    assert (
+        client.put(
+            "/api/v1/portfolio/socials",
+            headers=headers,
+            json={
+                "github": "https://github.com/example",
+                "linkedin": "https://example.com/linkedin",
+                "email": "ada@example.com",
+            },
+        ).status_code
+        == 200
+    )
+    assert client.post("/api/v1/portfolio/publish", headers=headers).status_code == 200
+    published = client.get(url)
+    assert published.status_code == 200
+    assert published.content == PNG
+
+    assert client.post("/api/v1/portfolio/unpublish", headers=headers).status_code == 200
+    assert client.get(url).status_code == 404
+    assert client.get(url, headers=headers).content == PNG
+
+
+def test_r2_download_redirects_to_a_presigned_url(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeStore:
+        def put(self, key: str, data: bytes, media_type: str) -> None:
+            self.key = key
+            self.media_type = media_type
+            assert data == PNG
+
+        def delete(self, key: str) -> None:
+            del key
+
+        def read(self, key: str) -> bytes:
+            raise AssertionError(key)
+
+        def presigned_url(self, key: str, media_type: str, filename: str, inline: bool) -> str:
+            assert inline is True
+            assert media_type == "image/png"
+            assert filename == key
+            return f"https://private.example.r2.cloudflarestorage.com/{key}?X-Amz-Signature=test"
+
+    monkeypatch.setattr("app.routers.uploads.get_storage", lambda: FakeStore())
+    headers = auth_header(client)
+    created = client.post(
+        "/api/v1/uploads",
+        headers=headers,
+        files={"file": ("portrait.png", PNG, "image/png")},
+    )
+    response = client.get(created.json()["url"], headers=headers, follow_redirects=False)
+
+    assert response.status_code == 307
+    assert response.headers["location"].startswith("https://private.example.r2.cloudflarestorage.com/")
+    assert "aws_secret" not in response.headers["location"]
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"

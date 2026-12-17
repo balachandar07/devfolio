@@ -1,8 +1,8 @@
 # DevFolio
 
-DevFolio is a static developer portfolio you can retarget by editing configuration and files in `public/`. The running sample belongs to **Balachandar S**. DevFolio is the template name.
+DevFolio is a developer portfolio you can retarget by editing configuration and files in `public/`. The running sample belongs to **Balachandar S**. DevFolio is the template name.
 
-There is no backend, account, or dashboard. The site builds as a Next.js app and deploys on its own.
+The site builds as a Next.js app and deploys on its own from `src/config/portfolio.json`. An optional FastAPI service adds accounts, a builder at `/builder`, uploads, and publishing. That service is not required for the static site.
 
 ![DevFolio sample portfolio in the light theme](docs/screenshots/light-home.png)
 
@@ -103,18 +103,24 @@ Copy [`.env.example`](.env.example) to `.env.local`. Do not commit `.env.local`.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | No locally | Public origin used for the canonical URL, Open Graph URL, sitemap, and robots. Example: `https://your-domain.com` |
+| `NEXT_PUBLIC_SITE_URL` | No locally | Public origin used for the canonical URL, Open Graph URL, sitemap, and robots. Example: `https://your-project.vercel.app` |
+| `NEXT_PUBLIC_API_URL` | No | API origin. Leave it unset to keep using `portfolio.json` |
+| `NEXT_PUBLIC_PORTFOLIO_SLUG` | No | Public slug, used only when the API URL is set |
 
-If the variable is missing or not an `http` or `https` URL, the site uses `site.url` from the portfolio config. The sample value is `http://localhost:3000`. Set the variable in production so shared links do not point at localhost.
+If `NEXT_PUBLIC_SITE_URL` is missing or not an `http` or `https` URL, the site uses `site.url` from the portfolio config. The sample value is `http://localhost:3000`. Set the variable in production so shared links do not point at localhost.
+
+Backend secrets are not frontend variables. The full list is [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md).
 
 ## Deploy on Vercel
 
+The static site does not need a database or the API.
+
 1. Push your repository to GitHub.
-2. In Vercel, import the repository. The framework preset is Next.js.
-3. Set `NEXT_PUBLIC_SITE_URL` to the public origin, including `https://`, with no trailing path.
+2. In Vercel, import the repository. The framework preset is Next.js. The root is this directory, not `backend/`.
+3. Set `NEXT_PUBLIC_SITE_URL` to the public origin, including `https://`, with no path.
 4. Deploy. `npm run build` runs during the deployment.
 
-No database, secret, or server process is required for this static site.
+To add the builder and a published portfolio, deploy the API as well and set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_PORTFOLIO_SLUG`. The free-tier layout is Neon, private Cloudflare R2, Render, and Vercel. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). A missing API still falls back to `portfolio.json`.
 
 ## Use this repository as a template
 
@@ -147,6 +153,8 @@ tests/
 The public site does not need an API. Leave `NEXT_PUBLIC_API_URL` unset and the portfolio continues to come from `src/config/portfolio.json`.
 
 The optional FastAPI service is in [`backend/`](backend/README.md). Its design is [`docs/PHASE_6_DESIGN.md`](docs/PHASE_6_DESIGN.md). Start the dev server or build with `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_PORTFOLIO_SLUG` set. `/builder` edits and publishes that owner's draft. If the published document is missing, unpublished, unreachable, or invalid, the public page uses `portfolio.json`.
+
+Hosting steps for Neon, R2, Render, and Vercel are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Contributing
 

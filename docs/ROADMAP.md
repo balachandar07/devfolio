@@ -17,7 +17,8 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 | 3. Configuration engine | `feature/phase-3-configuration-engine` | MERGED | Another developer can retarget the site from configuration files without editing React components, and the current Balachandar file still validates |
 | 4. Quality and polish | `feature/phase-4-quality-polish` | MERGED | Accessibility, SEO, performance, and automated checks pass without new product scope |
 | 5. Open-source release | `feature/phase-5-open-source-release` | MERGED | A new user can fork, replace the sample profile, and deploy from the README |
-| 6. Dynamic portfolio builder | `feature/phase-6-publishing` | READY FOR REVIEW | The dashboard is merged. Publishing is in review. The static JSON site remains the fallback |
+| 6. Dynamic portfolio builder | `feature/phase-6-publishing` | MERGED | A signed-in user can publish a complete draft, and an unpublished document falls back to the static JSON portfolio |
+| Production hosting | `feature/production-deployment-readiness` | READY FOR REVIEW | Free-tier Neon, private R2, Render, and Vercel settings match the running code. Not merged |
 
 ## Phase 1 — Foundation and UI
 
@@ -128,11 +129,18 @@ No private company URLs, credentials, or infrastructure details.
 **Dashboard status:** MERGED
 **Dashboard branch:** `feature/phase-6-builder-dashboard`
 **Dashboard commit:** `38e9102` on `origin/main`
-**Publishing status:** READY FOR REVIEW
+**Publishing status:** MERGED
 **Publishing branch:** `feature/phase-6-publishing`
-**Publishing commit:** `fc57bb6`
-**Not merged.**
+**Publishing commit:** `19dfdd7` on `origin/main`
 The design is `docs/PHASE_6_DESIGN.md`.
+
+## Production hosting
+
+**Status:** READY FOR REVIEW
+**Branch:** `feature/production-deployment-readiness`
+**Not merged.**
+
+Prepared for Vercel Hobby, a Render free web service, Neon free PostgreSQL, and a private Cloudflare R2 bucket. Provider hostnames are the public names. The static JSON portfolio remains the fallback. Setup is `docs/DEPLOYMENT.md`.
 
 **Target shape:**
 
