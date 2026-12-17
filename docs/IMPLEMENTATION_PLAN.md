@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 6 authentication is `MERGED` on `origin/main` at `755daa2`. Portfolio editing is `READY FOR REVIEW` on `feature/phase-6-portfolio-crud` and is not merged. Uploads, publishing, and the dashboard stay `NOT STARTED`.
+Phase 6 portfolio editing is `MERGED` on `origin/main` at `34c76af`. Uploads are `READY FOR REVIEW` on `feature/phase-6-uploads` and are not merged. Publishing and the dashboard stay `NOT STARTED`.
 
 ## Current repository
 

@@ -78,6 +78,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
+# Local upload storage
+/backend/uploads/
+/uploads/
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
