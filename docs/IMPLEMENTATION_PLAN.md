@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 4 is `MERGED` on `origin/main` at `e21a2d4`. Phase 5 is `READY FOR REVIEW` on `feature/phase-5-open-source-release` and is not merged. Phase 6 stays `NOT STARTED`.
+Phase 5 is `MERGED` on `origin/main` at `5062d9d`. The Phase 6 design is `READY FOR REVIEW` on `feature/phase-6-design` and is not merged. No backend code is included. Implementation stays `NOT STARTED` until the design is approved.
 
 ## Current repository
 
