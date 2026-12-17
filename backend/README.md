@@ -2,7 +2,7 @@
 
 This service is optional. The Next.js portfolio builds and runs from `src/config/portfolio.json` when `NEXT_PUBLIC_API_URL` is unset.
 
-The design lives in [`docs/PHASE_6_DESIGN.md`](../docs/PHASE_6_DESIGN.md). This directory currently provides the app shell, SQLAlchemy models, the initial Alembic migration, and `GET /api/v1/health`. Registration, editing, uploads, and publishing are later branches.
+The design lives in [`docs/PHASE_6_DESIGN.md`](../docs/PHASE_6_DESIGN.md). This directory provides the app shell, the database, registration, login, and owner checks. Editing, uploads, and publishing are later branches.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ pip install -e ".[dev]"
 cp .env.example .env
 ```
 
-Edit `.env` before using it anywhere except this machine. `JWT_SECRET` in the example is a placeholder.
+Edit `.env` before using it anywhere except this machine. `JWT_SECRET` must be at least 32 characters, and the example value is a placeholder.
 
 Optional PostgreSQL:
 
@@ -31,6 +31,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Health check: [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health)
+
+`POST /api/v1/auth/register` takes an email and a password of at least 8 characters. It stores an Argon2id hash and creates one unpublished portfolio. `POST /api/v1/auth/login` returns a bearer token. Unknown emails and wrong passwords use the same error. `GET /api/v1/portfolio` requires that token and returns only the caller's draft.
 
 ## Tests
 
@@ -45,7 +47,7 @@ The tests use SQLite. They do not need Docker or the example password.
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | SQLAlchemy database URL |
-| `JWT_SECRET` | Signing key reserved for the authentication branch |
-| `JWT_EXPIRE_MINUTES` | Access-token lifetime reserved for that branch |
+| `JWT_SECRET` | Signing key for access tokens. Replace the example value. |
+| `JWT_EXPIRE_MINUTES` | Access-token lifetime in minutes |
 | `CORS_ORIGINS` | Comma-separated frontend origins |
 | `UPLOAD_DIR` | File directory reserved for the uploads branch |

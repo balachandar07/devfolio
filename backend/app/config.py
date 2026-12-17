@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     @field_validator("jwt_secret")
     @classmethod
     def reject_blank_secret(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("Set JWT_SECRET")
+        if len(value.strip()) < 32:
+            raise ValueError("Use a JWT_SECRET of at least 32 characters")
         return value
 
 

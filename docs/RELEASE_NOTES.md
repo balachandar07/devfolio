@@ -67,12 +67,20 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - Implementation commit: `76d102d`
 - Technical design in `docs/PHASE_6_DESIGN.md`
 
-## Phase 6 backend foundation — READY FOR REVIEW
+## Phase 6 backend foundation — MERGED
 
 - Branch: `feature/phase-6-backend-foundation`
+- Merge commit: `7e7628b` on `origin/main`
 - Implementation commit: `48e5cf6`
-- Not merged
 - Adds the FastAPI app, SQLAlchemy models, initial Alembic migration, optional local PostgreSQL compose file, and `GET /api/v1/health`
 - The health check does not connect to the database
 - The Next.js site still builds from `portfolio.json` when `NEXT_PUBLIC_API_URL` is unset
-- No registration, editing, uploads, or publishing routes
+
+## Phase 6 authentication — READY FOR REVIEW
+
+- Branch: `feature/phase-6-authentication`
+- Not merged
+- Adds registration, login, Argon2id password hashes, and JWT access tokens
+- Unknown emails and wrong passwords return the same error
+- `GET /api/v1/portfolio` requires the caller's token and does not reveal another user's draft
+- No editing, upload, or publishing routes
