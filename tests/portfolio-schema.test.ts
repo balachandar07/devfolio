@@ -5,7 +5,7 @@ import rawPortfolio from "@/config/portfolio.json";
 import { createMetadata } from "@/lib/metadata";
 import { getNavigation, getSiteUrl } from "@/lib/portfolio";
 import { PortfolioConfigError, parsePortfolio } from "@/lib/schema";
-import { buildPersonJsonLd } from "@/lib/structured-data";
+import { buildPersonJsonLd, serializeJsonLd } from "@/lib/structured-data";
 
 function clonePortfolio(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(rawPortfolio)) as Record<string, unknown>;
@@ -116,7 +116,35 @@ describe("portfolio configuration", () => {
     const data = buildPersonJsonLd(portfolio, "http://localhost:3000");
 
     expect(data.name).toBe("Balachandar S");
+    expect(data.image).toBe("http://localhost:3000/images/balachandar.jpg");
     expect(data.sameAs).toEqual(["https://github.com/balachandar07"]);
+  });
+
+  it("adds a real extra social link to structured data and skips example.com", () => {
+    const draft = clonePortfolio();
+    (draft.socials as { additional: Array<{ label: string; href: string }> }).additional = [
+      { label: "Website", href: "https://example.com" },
+      { label: "Mastodon", href: "https://example.org/profile" },
+      { label: "GitHub again", href: "https://github.com/balachandar07" },
+    ];
+
+    expect(buildPersonJsonLd(parsePortfolio(draft), "http://localhost:3000").sameAs).toEqual([
+      "https://github.com/balachandar07",
+      "https://example.org/profile",
+    ]);
+  });
+
+  it("uses an absolute portrait URL in structured data", () => {
+    const draft = clonePortfolio();
+    (draft.profile as { image: string }).image = "https://cdn.example.org/portrait.jpg";
+
+    expect(buildPersonJsonLd(parsePortfolio(draft), "http://localhost:3000").image).toBe(
+      "https://cdn.example.org/portrait.jpg",
+    );
+  });
+
+  it("escapes structured data so a value cannot close the script tag", () => {
+    expect(serializeJsonLd({ name: "</script><script>" })).toBe('{"name":"\\u003c/script>\\u003cscript>"}');
   });
 
   it("includes a real profile URL in sameAs", () => {
@@ -170,7 +198,7 @@ describe("portfolio configuration", () => {
       card: "summary_large_image",
       title: "Balachandar S | Python Backend Developer",
       description: portfolio.site.description,
-      images: ["/images/balachandar.jpg"],
+      images: [{ url: "/images/balachandar.jpg", alt: "Portrait of Balachandar S" }],
     });
 
     if (previous === undefined) {

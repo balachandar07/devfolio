@@ -32,7 +32,7 @@ export function createMetadata(portfolio: Portfolio): Metadata {
       card: "summary_large_image",
       title: portfolio.site.title,
       description: portfolio.site.description,
-      images: [portfolio.profile.image],
+      images: [{ url: portfolio.profile.image, alt: portfolio.profile.imageAlt }],
     },
     robots: { index: true, follow: true },
   };

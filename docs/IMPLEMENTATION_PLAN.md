@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 2 is `MERGED` on `origin/main` at `837befd`. Phase 3 is `READY FOR REVIEW` on `feature/phase-3-configuration-engine` and is not merged. Phases 4–6 stay `NOT STARTED`.
+Phase 3 is `MERGED` on `origin/main` at `ebeef6d`. Phase 4 is `READY FOR REVIEW` on `feature/phase-4-quality-polish` and is not merged. Phases 5 and 6 stay `NOT STARTED`.
 
 ## Current repository
 

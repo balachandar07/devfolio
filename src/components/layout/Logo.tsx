@@ -12,7 +12,7 @@ export function Logo({ brand, src, href }: LogoProps) {
       href={href}
       className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <Image src={src} alt="" width={32} height={32} className="size-8" />
+      <Image src={src} alt="" width={32} height={32} sizes="2rem" className="size-8" />
       <span className="text-sm font-semibold tracking-tight whitespace-nowrap text-foreground">{brand}</span>
     </a>
   );

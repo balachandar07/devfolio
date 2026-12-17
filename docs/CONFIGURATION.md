@@ -45,7 +45,7 @@ Omitted fields listed below receive the default. The current Balachandar file do
 | `socials.github` | yes | | `http` or `https` URL. |
 | `socials.linkedin` | yes | | Shown only when it is `https://www.linkedin.com/in/<profile>`. `example.com` and a URL with no profile slug stay hidden. |
 | `socials.email` | yes | | Rendered as a `mailto:` link. |
-| `socials.additional` | no | `[]` | Extra links: `{ "label", "href" }`. `example.com` hrefs are not shown. |
+| `socials.additional` | no | `[]` | Extra links: `{ "label", "href" }`. `example.com` hrefs are not shown. Other `http(s)` hrefs are shown and included in the page's structured data. |
 
 ## Theme
 
