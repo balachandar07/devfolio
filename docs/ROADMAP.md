@@ -115,6 +115,7 @@ No private company URLs, credentials, or infrastructure details.
 **Design commit:** `aee07cd` on `origin/main`
 **Foundation status:** READY FOR REVIEW
 **Foundation branch:** `feature/phase-6-backend-foundation`
+**Foundation commit:** `48e5cf6`
 **Not merged.**
 The design is `docs/PHASE_6_DESIGN.md`. Authentication, editing, uploads, publishing, and the dashboard stay `NOT STARTED`.
 

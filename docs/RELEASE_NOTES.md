@@ -70,6 +70,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 backend foundation — READY FOR REVIEW
 
 - Branch: `feature/phase-6-backend-foundation`
+- Implementation commit: `48e5cf6`
 - Not merged
 - Adds the FastAPI app, SQLAlchemy models, initial Alembic migration, optional local PostgreSQL compose file, and `GET /api/v1/health`
 - The health check does not connect to the database
