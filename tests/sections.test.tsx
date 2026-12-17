@@ -153,7 +153,7 @@ describe("configured portfolio sections", () => {
     ]);
 
     for (const item of items) {
-      expect(screen.getByRole("link", { name: item.label })).toHaveAttribute("href", `#${item.id}`);
+      expect(screen.getByRole("link", { name: item.label })).toHaveAttribute("href", `/#${item.id}`);
     }
   });
 

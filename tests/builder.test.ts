@@ -1,0 +1,43 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { getApiUrl } from "@/lib/api-url";
+import { errorMessage, isSectionOrder, parseAdditional, projectPayload, splitList } from "@/lib/builder-form";
+
+describe("builder helpers", () => {
+  afterEach(() => {
+    delete process.env.NEXT_PUBLIC_API_URL;
+  });
+
+  it("ignores a missing or invalid API URL", () => {
+    delete process.env.NEXT_PUBLIC_API_URL;
+    expect(getApiUrl()).toBeNull();
+
+    process.env.NEXT_PUBLIC_API_URL = "not a url";
+    expect(getApiUrl()).toBeNull();
+
+    process.env.NEXT_PUBLIC_API_URL = "http://127.0.0.1:8000/";
+    expect(getApiUrl()).toBe("http://127.0.0.1:8000");
+  });
+
+  it("keeps list items and drops blank optional project URLs", () => {
+    expect(splitList(" Python \n\n Flask ")).toEqual(["Python", "Flask"]);
+    expect(parseAdditional("Website | https://example.org")).toEqual([
+      { label: "Website", href: "https://example.org" },
+    ]);
+    expect(isSectionOrder(["contact", "home", "about", "skills", "projects", "experience", "education"])).toBe(true);
+    expect(isSectionOrder(["home", "home"])).toBe(false);
+
+    const project = projectPayload({
+      name: "Widget",
+      summary: "A widget.",
+      technologies: "Python",
+      image: "/images/widget.png",
+      imageAlt: "Widget",
+      liveUrl: "  ",
+      repositoryUrl: "",
+    });
+
+    expect(project.liveUrl).toBeUndefined();
+    expect(project.repositoryUrl).toBeUndefined();
+    expect(errorMessage({ detail: [{ msg: "Value error, Enter a value" }] }, "failed")).toBe("Enter a value");
+  });
+});

@@ -94,13 +94,21 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - Validation follows the existing portfolio field rules
 - Another user's item id returns 404
 
-## Phase 6 uploads — READY FOR REVIEW
+## Phase 6 uploads — MERGED
 
 - Branch: `feature/phase-6-uploads`
+- Merge commit: `c517d04` on `origin/main`
 - Implementation commit: `d5dadd2`
-- Not merged
 - Owner upload for JPEG, PNG, and WebP images up to 2 MB, and PDF resumes up to 5 MB
 - The file signature has to match the extension
 - Executables, HTML, scripts, and SVG uploads are rejected
 - Stored names are generated ids, and downloads send `X-Content-Type-Options: nosniff`
-- No publishing routes
+
+## Phase 6 builder dashboard — READY FOR REVIEW
+
+- Branch: `feature/phase-6-builder-dashboard`
+- Not merged
+- `/builder` signs in and edits profile, site, socials, skills, projects, experience, education, and uploads
+- With `NEXT_PUBLIC_API_URL` unset, the builder does not call the API
+- The public page still renders `portfolio.json`
+- No publish or unpublish control
