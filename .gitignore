@@ -78,6 +78,16 @@ web_modules/
 .next
 out
 
+# Next.js generated types
+next-env.d.ts
+
+# Vercel
+.vercel
+
+# macOS
+.DS_Store
+*.pem
+
 # Nuxt.js build / generate output
 .nuxt
 dist

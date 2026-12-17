@@ -1,0 +1,180 @@
+{
+  "site": {
+    "brand": "DevFolio",
+    "title": "Balachandar S | Python Backend Developer",
+    "description": "Python Backend Developer with 4+ years of experience developing backend applications, REST APIs, cloud security integrations and compliance automation using Python, Flask, PostgreSQL, AWS and Azure.",
+    "url": "http://localhost:3000",
+    "locale": "en",
+    "keywords": ["Balachandar S", "Python backend developer", "cloud security"],
+    "copyrightYear": "2026",
+    "logo": "/icons/logo.svg"
+  },
+  "profile": {
+    "name": "Balachandar S",
+    "designation": "Python Backend Developer | Cloud Security",
+    "introduction": "Python Backend Developer with 4+ years of experience developing backend applications, REST APIs, cloud security integrations and compliance automation using Python, Flask, PostgreSQL, AWS and Azure.",
+    "about": [
+      "Python Backend Developer with 4+ years of experience developing backend applications, REST APIs, cloud security integrations and compliance automation using Python, Flask, PostgreSQL, AWS and Azure.",
+      "Since April 2023 I have worked as a Software Developer - Python Backend at Softcell Technologies Global Pvt. Ltd. From November 2022 to March 2023 I was Executive - Portfolio Application Development at Aionion Investment Services Pvt. Ltd."
+    ],
+    "location": "India",
+    "availableForOpportunities": false,
+    "availabilityLabel": "Open to opportunities",
+    "unavailableLabel": "Availability not listed",
+    "image": "/images/balachandar.jpg",
+    "imageAlt": "Portrait of Balachandar S",
+    "resumeUrl": "/resume/bala_resume_07.pdf",
+    "resumeLabel": "Download Resume",
+    "projectsLabel": "View Projects"
+  },
+  "socials": {
+    "github": "https://github.com/balachandar07",
+    "linkedin": "https://example.com/linkedin",
+    "email": "balaselvam0605@gmail.com"
+  },
+  "theme": {
+    "defaultMode": "system",
+    "preset": "indigo"
+  },
+  "sectionOrder": ["home", "about", "skills", "projects", "experience", "education", "contact"],
+  "sections": {
+    "home": {
+      "id": "home",
+      "label": "Home",
+      "enabled": true
+    },
+    "about": {
+      "id": "about",
+      "label": "About",
+      "enabled": true,
+      "eyebrow": "About",
+      "title": "Professional background",
+      "description": "Backend development, REST APIs, cloud security integrations, and compliance automation."
+    },
+    "skills": {
+      "id": "skills",
+      "label": "Skills",
+      "enabled": true,
+      "eyebrow": "Skills",
+      "title": "Technical skills",
+      "description": "Programming, backend, databases, cloud, security, and tools."
+    },
+    "projects": {
+      "id": "projects",
+      "label": "Projects",
+      "enabled": true,
+      "eyebrow": "Projects",
+      "title": "Selected work",
+      "description": "Cloud security and compliance projects."
+    },
+    "experience": {
+      "id": "experience",
+      "label": "Experience",
+      "enabled": true,
+      "eyebrow": "Experience",
+      "title": "Experience",
+      "description": "Professional roles and the work described for each position."
+    },
+    "education": {
+      "id": "education",
+      "label": "Education",
+      "enabled": true,
+      "eyebrow": "Education",
+      "title": "Education",
+      "description": "Formal education."
+    },
+    "contact": {
+      "id": "contact",
+      "label": "Contact",
+      "enabled": true,
+      "eyebrow": "Contact",
+      "title": "Contact",
+      "description": "Email is the direct way to get in touch."
+    }
+  },
+  "skills": [
+    {
+      "name": "Programming",
+      "icon": "code",
+      "items": ["Python", "JavaScript", "Go (basic)"]
+    },
+    {
+      "name": "Backend",
+      "icon": "server",
+      "items": ["Flask", "REST APIs", "FastAPI (basic)"]
+    },
+    {
+      "name": "Database",
+      "icon": "server",
+      "items": ["PostgreSQL", "MongoDB", "Redis"]
+    },
+    {
+      "name": "Cloud",
+      "icon": "compass",
+      "items": ["AWS", "Boto3", "Azure"]
+    },
+    {
+      "name": "Security",
+      "icon": "compass",
+      "items": ["GuardDuty", "Inspector", "Azure Defender", "CIS compliance"]
+    },
+    {
+      "name": "Tools",
+      "icon": "layout",
+      "items": ["Docker", "Git", "GitLab", "Postman", "Selenium"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "CloudProtect - Cloud Security Platform",
+      "summary": "Cloud security platform for backend development, security findings integration, and CIS compliance automation across AWS and Azure. The work includes AWS GuardDuty and Inspector findings, Azure Defender alerts and vulnerabilities, and backend APIs with database operations.",
+      "technologies": ["Python", "Flask", "PostgreSQL", "AWS", "Boto3", "Azure", "Docker"],
+      "image": "/images/projects/cloud-protect.svg",
+      "imageAlt": "Abstract illustration for the CloudProtect cloud security project"
+    },
+    {
+      "name": "Firewall Audit Compliance",
+      "summary": "Automated offline firewall configuration auditing and compliance reporting. The work includes Fortinet FortiGate and Check Point configuration auditing, audit results storage, and HTML and CSV reports.",
+      "technologies": ["Python", "PostgreSQL", "Selenium", "BeautifulSoup", "YAML", "HTML", "CSS"],
+      "image": "/images/projects/firewall-audit.svg",
+      "imageAlt": "Abstract illustration for the firewall audit compliance project"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Software Developer - Python Backend",
+      "organization": "Softcell Technologies Global Pvt. Ltd.",
+      "location": "India",
+      "start": "April 2023",
+      "end": "Present",
+      "summary": "Python backend development for the CloudProtect cloud security product, including AWS and Azure security integrations, CIS compliance automation, REST APIs, and PostgreSQL data management.",
+      "highlights": [
+        "CloudProtect cloud security product.",
+        "Python backend development.",
+        "AWS and Azure security integrations.",
+        "CIS compliance automation.",
+        "REST API development.",
+        "PostgreSQL data management."
+      ]
+    },
+    {
+      "role": "Executive - Portfolio Application Development",
+      "organization": "Aionion Investment Services Pvt. Ltd.",
+      "location": "India",
+      "start": "November 2022",
+      "end": "March 2023",
+      "summary": "Executive - Portfolio Application Development at Aionion Investment Services Pvt. Ltd.",
+      "highlights": []
+    }
+  ],
+  "education": [
+    {
+      "credential": "Master of Computer Applications",
+      "organization": "Periyar University",
+      "location": "India",
+      "start": "Not listed",
+      "end": "Not listed",
+      "summary": "Master of Computer Applications, Periyar University."
+    }
+  ]
+}

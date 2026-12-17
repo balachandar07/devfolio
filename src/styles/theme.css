@@ -1,0 +1,80 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Presets override accent tokens on the document element.
+  Phase 1 ships indigo. A future preset adds:
+  :root[data-preset="name"] and .dark[data-preset="name"].
+*/
+:root {
+  color-scheme: light;
+  --background: #f6f6f4;
+  --foreground: #14161c;
+  --muted: #4b5563;
+  --card: #ffffff;
+  --surface: #f1f2f4;
+  --border: #e4e4e7;
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-foreground: #ffffff;
+  --accent-text: #3730a3;
+  --shadow: 0 18px 40px -28px rgba(20, 22, 28, 0.55);
+  --page-glow: radial-gradient(1100px 480px at 50% -160px, rgba(67, 56, 202, 0.14), transparent 70%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #070b14;
+  --foreground: #f4f6fb;
+  --muted: #c3cadc;
+  --card: #101828;
+  --surface: #172033;
+  --border: #2a3548;
+  --accent: #4338ca;
+  --accent-hover: #372fa8;
+  --accent-foreground: #ffffff;
+  --accent-text: #c7d2fe;
+  --shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.7);
+  --page-glow:
+    radial-gradient(900px 480px at 50% -180px, rgba(99, 102, 241, 0.28), transparent 70%),
+    radial-gradient(700px 360px at 100% 0%, rgba(76, 29, 149, 0.16), transparent 60%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-text: var(--accent-text);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--background);
+  background-image: var(--page-glow);
+  background-attachment: fixed;
+  color: var(--foreground);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow);
+}
+
+.portrait-glow {
+  background: radial-gradient(circle at center, var(--accent), transparent 68%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  [data-reveal="true"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
