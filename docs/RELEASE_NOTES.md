@@ -104,12 +104,20 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - Executables, HTML, scripts, and SVG uploads are rejected
 - Stored names are generated ids, and downloads send `X-Content-Type-Options: nosniff`
 
-## Phase 6 builder dashboard — READY FOR REVIEW
+## Phase 6 builder dashboard — MERGED
 
 - Branch: `feature/phase-6-builder-dashboard`
+- Merge commit: `38e9102` on `origin/main`
 - Implementation commit: `838513e`
-- Not merged
 - `/builder` signs in and edits profile, site, socials, skills, projects, experience, education, and uploads
 - With `NEXT_PUBLIC_API_URL` unset, the builder does not call the API
-- The public page still renders `portfolio.json`
-- No publish or unpublish control
+
+## Phase 6 publishing — READY FOR REVIEW
+
+- Branch: `feature/phase-6-publishing`
+- Implementation commit: `fc57bb6`
+- Not merged
+- Publish and unpublish a complete draft
+- `GET /api/v1/public/{slug}` returns only a published document, without owner ids
+- The public page uses that document when the API URL and slug are set
+- A missing, unpublished, unreachable, or invalid document falls back to `portfolio.json`

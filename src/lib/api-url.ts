@@ -14,3 +14,11 @@ export function getApiUrl(): string | null {
     return null;
   }
 }
+
+export function getPortfolioSlug(): string | null {
+  const value = process.env.NEXT_PUBLIC_PORTFOLIO_SLUG?.trim();
+  if (!value || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
+    return null;
+  }
+  return value;
+}

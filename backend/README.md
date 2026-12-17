@@ -36,7 +36,9 @@ Health check: [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1
 
 The same token can update profile, site, socials, skills, projects, experience, and education. Another user's item id returns 404.
 
-`POST /api/v1/uploads` accepts one JPEG, PNG, or WebP image up to 2 MB, or one PDF resume up to 5 MB. The file signature has to match the extension. Executables, HTML, scripts, and SVG uploads are rejected. The stored name is a generated id. `GET /api/v1/uploads/{stored_name}` sends `X-Content-Type-Options: nosniff`. Publishing is not included yet.
+`POST /api/v1/uploads` accepts one JPEG, PNG, or WebP image up to 2 MB, or one PDF resume up to 5 MB. The file signature has to match the extension. Executables, HTML, scripts, and SVG uploads are rejected. The stored name is a generated id. `GET /api/v1/uploads/{stored_name}` sends `X-Content-Type-Options: nosniff`.
+
+`POST /api/v1/portfolio/publish` makes a complete draft public at `GET /api/v1/public/{slug}`. An incomplete draft is rejected. `POST /api/v1/portfolio/unpublish` hides it again. A missing or unpublished slug returns 404.
 
 ## Tests
 

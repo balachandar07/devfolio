@@ -5,6 +5,7 @@ import { BuilderApp } from "@/components/builder/BuilderApp";
 const draft = {
   id: "portfolio-1",
   published: false,
+  publicSlug: "ada",
   site: null,
   profile: null,
   socials: null,
@@ -53,8 +54,9 @@ describe("builder screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByRole("button", { name: "Save profile" })).toBeInTheDocument();
-    expect(screen.getByText(/Publishing is not available/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish" })).toBeInTheDocument();
+    expect(screen.getByText(/Not published/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Unpublish" })).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "http://127.0.0.1:8000/api/v1/auth/login",
       expect.objectContaining({ method: "POST" }),
