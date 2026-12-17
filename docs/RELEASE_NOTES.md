@@ -38,11 +38,11 @@
 - Structured data includes the portrait URL and extra social links, and the Twitter card includes the portrait description
 - No new dependency and no change to the Balachandar profile facts
 
-## Phase 5 — READY FOR REVIEW
+## Phase 5 — MERGED
 
 - Branch: `feature/phase-5-open-source-release`
+- Merge commit: `5062d9d` on `origin/main`
 - Implementation commit: `93a1a7a`
-- Not merged
 - README for a first-time fork, with light and dark screenshots of the running sample
 - `CONTRIBUTING.md`, `SECURITY.md`, issue templates, and a pull request template
 - `NEXT_PUBLIC_SITE_URL` and GitHub template-repository steps are documented
@@ -51,7 +51,7 @@
 
 ## 0.1.0 — first public template
 
-This is the static template on `main` after Phases 1–4, plus the Phase 5 docs when that pull request merges. It is not a GitHub Release.
+This is the static template on `main` through Phase 5. It is not a GitHub Release.
 
 A fork can replace `src/config/portfolio.json` and the sample files under `public/`, set `NEXT_PUBLIC_SITE_URL`, and deploy to Vercel. The sample owner remains Balachandar S until that file is edited.
 
@@ -59,3 +59,12 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 
 - LinkedIn profile URL, education dates, Aionion duties, availability, and public project URLs are still unknown
 - Canonical URL remains `http://localhost:3000` until `NEXT_PUBLIC_SITE_URL` is set
+
+## Phase 6 design — READY FOR REVIEW
+
+- Branch: `feature/phase-6-design`
+- Implementation commit: `76d102d`
+- Not merged
+- Technical design only, in `docs/PHASE_6_DESIGN.md`
+- No backend code, database, or dashboard
+- The static `portfolio.json` site keeps working without an API

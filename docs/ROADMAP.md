@@ -16,8 +16,8 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 | 2. Portfolio sections | `feature/phase-2-portfolio-sections` | MERGED | Every existing section is covered by tests; no personal content is hardcoded; light, dark, and responsive layouts still work |
 | 3. Configuration engine | `feature/phase-3-configuration-engine` | MERGED | Another developer can retarget the site from configuration files without editing React components, and the current Balachandar file still validates |
 | 4. Quality and polish | `feature/phase-4-quality-polish` | MERGED | Accessibility, SEO, performance, and automated checks pass without new product scope |
-| 5. Open-source release | `feature/phase-5-open-source-release` | READY FOR REVIEW | A new user can fork, replace the sample profile, and deploy from the README |
-| 6. Dynamic portfolio builder | `feature/phase-6-*` | NOT STARTED | Design is approved after Phase 5. Implementation is split into reviewable branches. The static JSON site keeps working |
+| 5. Open-source release | `feature/phase-5-open-source-release` | MERGED | A new user can fork, replace the sample profile, and deploy from the README |
+| 6. Dynamic portfolio builder | `feature/phase-6-design` | READY FOR REVIEW | Design is on review. Implementation stays blocked until this design is approved. The static JSON site keeps working |
 
 ## Phase 1 — Foundation and UI
 
@@ -91,10 +91,9 @@ No new dependency unless an existing tool cannot do the job.
 
 ## Phase 5 — Open-source release
 
-**Status:** READY FOR REVIEW
+**Status:** MERGED
 **Branch:** `feature/phase-5-open-source-release`
-**Commit:** `93a1a7a`
-**Not merged.**
+**Commit:** `5062d9d` on `origin/main`
 **Goal:** A beginner can fork DevFolio, replace the sample owner, and deploy it.
 
 **Deliverables:**
@@ -111,8 +110,11 @@ No private company URLs, credentials, or infrastructure details.
 
 ## Phase 6 — Dynamic portfolio builder
 
-**Status:** NOT STARTED  
-**Starts only after Phase 5 is merged and the design is approved.**
+**Status:** READY FOR REVIEW
+**Branch:** `feature/phase-6-design`
+**Commit:** `76d102d`
+**Not merged.**
+**This branch is the design only.** The design is `docs/PHASE_6_DESIGN.md`. Implementation branches stay `NOT STARTED` until this design is approved.
 
 **Target shape:**
 
