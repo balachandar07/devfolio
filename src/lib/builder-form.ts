@@ -1,3 +1,4 @@
+import type { DraftRecord } from "@/lib/builder-draft";
 import { sectionIds, type Project, type SectionId, type SocialLink } from "@/types/portfolio";
 
 export function splitList(value: string): string[] {
@@ -57,6 +58,34 @@ export function projectPayload(input: {
     payload.repositoryUrl = repositoryUrl;
   }
   return payload;
+}
+
+function withoutId<T extends { id: string }>(item: T): Omit<T, "id"> {
+  return Object.fromEntries(Object.entries(item).filter(([key]) => key !== "id")) as Omit<T, "id">;
+}
+
+export function draftToPortfolioInput(draft: DraftRecord): unknown {
+  return {
+    site: draft.site ?? undefined,
+    profile: draft.profile ?? undefined,
+    socials: draft.socials ?? undefined,
+    theme: draft.theme ?? undefined,
+    sectionOrder: draft.sectionOrder ?? undefined,
+    sections: draft.sections ?? undefined,
+    skills: draft.skills.map(withoutId),
+    projects: draft.projects.map((project) => {
+      const rest = withoutId(project);
+      if (!rest.liveUrl) {
+        delete rest.liveUrl;
+      }
+      if (!rest.repositoryUrl) {
+        delete rest.repositoryUrl;
+      }
+      return rest;
+    }),
+    experience: draft.experience.map(withoutId),
+    education: draft.education.map(withoutId),
+  };
 }
 
 export function errorMessage(body: unknown, fallback: string): string {

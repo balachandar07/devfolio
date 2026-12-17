@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 6 uploads are `MERGED` on `origin/main` at `c517d04`. The builder dashboard is `READY FOR REVIEW` on `feature/phase-6-builder-dashboard` and is not merged. Publishing stays `NOT STARTED`.
+Phase 6 dashboard is `MERGED` on `origin/main` at `38e9102`. Publishing is `READY FOR REVIEW` on `feature/phase-6-publishing` and is not merged.
 
 ## Current repository
 

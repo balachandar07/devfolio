@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getApiUrl } from "@/lib/api-url";
+import { getApiUrl, getPortfolioSlug } from "@/lib/api-url";
 import { errorMessage, isSectionOrder, parseAdditional, projectPayload, splitList } from "@/lib/builder-form";
 
 describe("builder helpers", () => {
   afterEach(() => {
     delete process.env.NEXT_PUBLIC_API_URL;
+    delete process.env.NEXT_PUBLIC_PORTFOLIO_SLUG;
   });
 
   it("ignores a missing or invalid API URL", () => {
@@ -16,6 +17,11 @@ describe("builder helpers", () => {
 
     process.env.NEXT_PUBLIC_API_URL = "http://127.0.0.1:8000/";
     expect(getApiUrl()).toBe("http://127.0.0.1:8000");
+    expect(getPortfolioSlug()).toBeNull();
+    process.env.NEXT_PUBLIC_PORTFOLIO_SLUG = "Ada";
+    expect(getPortfolioSlug()).toBeNull();
+    process.env.NEXT_PUBLIC_PORTFOLIO_SLUG = "ada-smith";
+    expect(getPortfolioSlug()).toBe("ada-smith");
   });
 
   it("keeps list items and drops blank optional project URLs", () => {

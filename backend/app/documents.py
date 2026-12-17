@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import EducationItem, ExperienceItem, Portfolio, Project, SkillGroup
+from app.models import EducationItem, ExperienceItem, Portfolio, Project, SkillGroup, User
 
 
 def draft_document(session: Session, portfolio: Portfolio) -> dict[str, object]:
@@ -18,9 +18,11 @@ def draft_document(session: Session, portfolio: Portfolio) -> dict[str, object]:
         select(EducationItem).where(EducationItem.portfolio_id == portfolio.id).order_by(EducationItem.position)
     ).all()
 
+    owner = session.get(User, portfolio.user_id)
     return {
         "id": str(portfolio.id),
         "published": portfolio.published,
+        "publicSlug": owner.public_slug if owner is not None else "",
         "site": portfolio.site,
         "profile": portfolio.profile,
         "socials": portfolio.socials,
@@ -32,6 +34,44 @@ def draft_document(session: Session, portfolio: Portfolio) -> dict[str, object]:
         "experience": [experience_document(item) for item in experience],
         "education": [education_document(item) for item in education],
     }
+
+
+def public_document(session: Session, portfolio: Portfolio) -> dict[str, object]:
+    draft = draft_document(session, portfolio)
+    document = {
+        "site": draft["site"],
+        "profile": draft["profile"],
+        "socials": draft["socials"],
+        "theme": draft["theme"] or {"defaultMode": "system", "preset": "indigo"},
+        "sectionOrder": draft["sectionOrder"],
+        "sections": draft["sections"],
+        "skills": _without_ids(draft["skills"]),
+        "projects": _without_ids(draft["projects"]),
+        "experience": _without_ids(draft["experience"]),
+        "education": _without_ids(draft["education"]),
+    }
+    omitted = _omit_none(document)
+    if not isinstance(omitted, dict):
+        return {}
+    return omitted
+
+
+def _omit_none(value: object) -> object:
+    if isinstance(value, dict):
+        return {key: _omit_none(item) for key, item in value.items() if item is not None}
+    if isinstance(value, list):
+        return [_omit_none(item) for item in value]
+    return value
+
+
+def _without_ids(items: object) -> list[dict[str, object]]:
+    if not isinstance(items, list):
+        return []
+    return [
+        {key: value for key, value in item.items() if key != "id"}
+        for item in items
+        if isinstance(item, dict)
+    ]
 
 
 def skill_document(item: SkillGroup) -> dict[str, object]:

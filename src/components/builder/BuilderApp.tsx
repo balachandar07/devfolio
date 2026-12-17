@@ -13,12 +13,16 @@ import {
   UploadEditor,
 } from "@/components/builder/editors";
 import { Field, Notice } from "@/components/builder/fields";
+import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { ApiError, apiRequest, readAccessToken, subscribeAccessToken, writeAccessToken } from "@/lib/api-client";
+import { draftToPortfolioInput } from "@/lib/builder-form";
 import type { DraftRecord } from "@/lib/builder-draft";
+import { parsePortfolio } from "@/lib/schema";
+import type { Portfolio } from "@/types/portfolio";
 
-const panels = ["Profile", "Site", "Socials", "Skills", "Projects", "Experience", "Education", "Uploads"] as const;
+const panels = ["Profile", "Site", "Socials", "Skills", "Projects", "Experience", "Education", "Uploads", "Preview"] as const;
 type Panel = (typeof panels)[number];
 
 export function BuilderApp({ apiUrl }: { apiUrl: string | null }) {
@@ -28,7 +32,7 @@ export function BuilderApp({ apiUrl }: { apiUrl: string | null }) {
         <div className="grid gap-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Builder</h1>
           <p className="text-sm leading-6 text-muted">
-            Edit the signed-in draft. The public page keeps using the local portfolio file until publishing is available.
+            Edit the signed-in draft, preview it, and publish it. Visitors see the local portfolio file until this slug is published.
           </p>
         </div>
         {apiUrl ? <Editor apiUrl={apiUrl} /> : <Unavailable />}
@@ -108,6 +112,9 @@ function AccountForm({ apiUrl }: { apiUrl: string }) {
 function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
   const [draft, setDraft] = useState<DraftRecord | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [pending, setPending] = useState(false);
   const [panel, setPanel] = useState<Panel>("Profile");
 
   useEffect(() => {
@@ -148,14 +155,49 @@ function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
     onUnauthorized: () => writeAccessToken(null),
   };
 
+  async function changePublication(path: "/api/v1/portfolio/publish" | "/api/v1/portfolio/unpublish", success: string) {
+    setPending(true);
+    setActionError("");
+    setNotice("");
+    try {
+      const next = await apiRequest<DraftRecord>(apiUrl, path, { method: "POST", token });
+      setDraft(next);
+      setNotice(success);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        writeAccessToken(null);
+        return;
+      }
+      setActionError(caught instanceof Error ? caught.message : "The request failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">Draft only. Publishing is not available in this version.</p>
-        <SecondaryButton type="button" onClick={() => writeAccessToken(null)}>
-          Sign out
-        </SecondaryButton>
+        <p className="text-sm text-muted">
+          {draft.published
+            ? `Published as ${draft.publicSlug}.`
+            : `Not published. Set NEXT_PUBLIC_PORTFOLIO_SLUG to ${draft.publicSlug} for the public page.`}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <PrimaryButton type="button" disabled={pending} onClick={() => void changePublication("/api/v1/portfolio/publish", "Published.")}>
+            Publish
+          </PrimaryButton>
+          {draft.published ? (
+            <SecondaryButton type="button" disabled={pending} onClick={() => void changePublication("/api/v1/portfolio/unpublish", "Unpublished.")}>
+              Unpublish
+            </SecondaryButton>
+          ) : null}
+          <SecondaryButton type="button" onClick={() => writeAccessToken(null)}>
+            Sign out
+          </SecondaryButton>
+        </div>
       </div>
+      {actionError ? <Notice tone="error">{actionError}</Notice> : null}
+      {notice ? <Notice tone="ok">{notice}</Notice> : null}
       <nav aria-label="Builder sections" className="flex flex-wrap gap-2">
         {panels.map((item) => (
           <button
@@ -184,7 +226,24 @@ function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
         {panel === "Uploads" ? (
           <UploadEditor apiUrl={apiUrl} token={token} onUnauthorized={() => writeAccessToken(null)} />
         ) : null}
+        {panel === "Preview" ? <PreviewPanel draft={draft} /> : null}
       </div>
     </div>
   );
+}
+
+function previewPortfolio(draft: DraftRecord): Portfolio | null {
+  try {
+    return parsePortfolio(draftToPortfolioInput(draft));
+  } catch {
+    return null;
+  }
+}
+
+function PreviewPanel({ draft }: { draft: DraftRecord }) {
+  const portfolio = previewPortfolio(draft);
+  if (!portfolio) {
+    return <p className="text-sm text-muted">Save a complete portfolio to preview it.</p>;
+  }
+  return <PortfolioView portfolio={portfolio} />;
 }

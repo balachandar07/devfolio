@@ -16,7 +16,7 @@ def test_health_returns_ok_without_a_database(monkeypatch) -> None:
     assert "devfolio" not in response.text
 
 
-def test_upload_routes_are_present_and_publish_routes_are_not() -> None:
+def test_publish_routes_are_present() -> None:
     paths = set(create_app().openapi()["paths"])
 
     assert paths == {
@@ -37,4 +37,7 @@ def test_upload_routes_are_present_and_publish_routes_are_not() -> None:
         "/api/v1/portfolio/education/{item_id}",
         "/api/v1/uploads",
         "/api/v1/uploads/{stored_name}",
+        "/api/v1/portfolio/publish",
+        "/api/v1/portfolio/unpublish",
+        "/api/v1/public/{username}",
     }

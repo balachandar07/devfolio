@@ -3,6 +3,7 @@ import { sectionIds, type PortfolioSections, type SectionId, type ThemeMode } fr
 export type DraftRecord = {
   id: string;
   published: boolean;
+  publicSlug: string;
   site: {
     brand: string;
     title: string;

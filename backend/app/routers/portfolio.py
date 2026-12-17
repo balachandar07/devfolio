@@ -1,7 +1,8 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -15,6 +16,7 @@ from app.documents import (
     skill_document,
 )
 from app.models import EducationItem, ExperienceItem, Portfolio, Project, SkillGroup, User
+from app.publishing import PublishError, require_publishable
 from app.schemas import (
     EducationInput,
     ExperienceInput,
@@ -26,6 +28,30 @@ from app.schemas import (
 )
 
 router = APIRouter(prefix="/api/v1/portfolio", tags=["portfolio"])
+
+
+@router.post("/publish")
+def publish_portfolio(
+    portfolio: Annotated[Portfolio, Depends(get_owned_portfolio)],
+    session: Annotated[Session, Depends(get_session)],
+) -> dict[str, object]:
+    try:
+        require_publishable(session, portfolio)
+    except PublishError as error:
+        raise HTTPException(status_code=422, detail=error.detail) from None
+    portfolio.published = True
+    portfolio.published_at = datetime.now(UTC)
+    return _save(session, portfolio)
+
+
+@router.post("/unpublish")
+def unpublish_portfolio(
+    portfolio: Annotated[Portfolio, Depends(get_owned_portfolio)],
+    session: Annotated[Session, Depends(get_session)],
+) -> dict[str, object]:
+    portfolio.published = False
+    portfolio.published_at = None
+    return _save(session, portfolio)
 
 
 def _save(session: Session, portfolio: Portfolio) -> dict[str, object]:

@@ -6,9 +6,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { createMetadata } from "@/lib/metadata";
-import { getNavigation, getPortfolio, getSiteUrl } from "@/lib/portfolio";
+import { getNavigation, getSiteUrl, loadPortfolio } from "@/lib/portfolio";
 import { buildPersonJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import "./globals.css";
+
+export const instant = false;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,12 +18,12 @@ const geistSans = Geist({
   display: "swap",
 });
 
-export function generateMetadata(): Metadata {
-  return createMetadata(getPortfolio());
+export async function generateMetadata(): Promise<Metadata> {
+  return createMetadata(await loadPortfolio());
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  const portfolio = getPortfolio();
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const portfolio = await loadPortfolio();
   const navigation = getNavigation(portfolio);
   const homeHref = `/#${navigation[0]?.id ?? portfolio.sections.home.id}`;
   const jsonLd = serializeJsonLd(buildPersonJsonLd(portfolio, getSiteUrl(portfolio)));

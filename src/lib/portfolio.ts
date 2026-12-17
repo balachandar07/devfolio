@@ -1,9 +1,40 @@
 import { cache } from "react";
 import rawPortfolio from "@/config/portfolio.json";
+import { getApiUrl, getPortfolioSlug } from "@/lib/api-url";
 import { parsePortfolio } from "@/lib/schema";
 import type { NavigationItem, Portfolio } from "@/types/portfolio";
 
 export const getPortfolio = cache((): Portfolio => parsePortfolio(rawPortfolio));
+
+export function selectPortfolio(fallback: Portfolio, remote: unknown): Portfolio {
+  if (remote == null) {
+    return fallback;
+  }
+  try {
+    return parsePortfolio(remote);
+  } catch {
+    return fallback;
+  }
+}
+
+export const loadPortfolio = cache(async (): Promise<Portfolio> => {
+  const fallback = getPortfolio();
+  const apiUrl = getApiUrl();
+  const slug = getPortfolioSlug();
+  if (!apiUrl || !slug) {
+    return fallback;
+  }
+
+  try {
+    const response = await fetch(`${apiUrl}/api/v1/public/${encodeURIComponent(slug)}`, { cache: "no-store" });
+    if (!response.ok) {
+      return fallback;
+    }
+    return selectPortfolio(fallback, await response.json());
+  } catch {
+    return fallback;
+  }
+});
 
 export function getNavigation(portfolio: Portfolio): NavigationItem[] {
   return portfolio.sectionOrder
