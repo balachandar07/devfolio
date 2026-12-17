@@ -16,7 +16,7 @@ def test_health_returns_ok_without_a_database(monkeypatch) -> None:
     assert "devfolio" not in response.text
 
 
-def test_auth_routes_are_present_and_editing_routes_are_not() -> None:
+def test_editing_routes_are_present_and_upload_routes_are_not() -> None:
     paths = set(create_app().openapi()["paths"])
 
     assert paths == {
@@ -24,4 +24,15 @@ def test_auth_routes_are_present_and_editing_routes_are_not() -> None:
         "/api/v1/auth/register",
         "/api/v1/auth/login",
         "/api/v1/portfolio",
+        "/api/v1/portfolio/profile",
+        "/api/v1/portfolio/site",
+        "/api/v1/portfolio/socials",
+        "/api/v1/portfolio/skills",
+        "/api/v1/portfolio/skills/{item_id}",
+        "/api/v1/portfolio/projects",
+        "/api/v1/portfolio/projects/{item_id}",
+        "/api/v1/portfolio/experience",
+        "/api/v1/portfolio/experience/{item_id}",
+        "/api/v1/portfolio/education",
+        "/api/v1/portfolio/education/{item_id}",
     }
