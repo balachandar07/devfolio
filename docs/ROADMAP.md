@@ -118,6 +118,7 @@ No private company URLs, credentials, or infrastructure details.
 **Foundation commit:** `7e7628b` on `origin/main`
 **Authentication status:** READY FOR REVIEW
 **Authentication branch:** `feature/phase-6-authentication`
+**Authentication commit:** `d0c6550`
 **Not merged.**
 The design is `docs/PHASE_6_DESIGN.md`. Editing, uploads, publishing, and the dashboard stay `NOT STARTED`.
 

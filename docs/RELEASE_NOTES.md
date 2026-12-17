@@ -79,6 +79,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 authentication — READY FOR REVIEW
 
 - Branch: `feature/phase-6-authentication`
+- Implementation commit: `d0c6550`
 - Not merged
 - Adds registration, login, Argon2id password hashes, and JWT access tokens
 - Unknown emails and wrong passwords return the same error
