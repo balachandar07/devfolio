@@ -1,8 +1,34 @@
 # DevFolio
 
-DevFolio is a config-driven developer portfolio template. Personal content lives in one JSON file, and the same Next.js app can be deployed on its own through GitHub and Vercel.
+DevFolio is a static developer portfolio you can retarget by editing configuration and files in `public/`. The running sample belongs to **Balachandar S**. DevFolio is the template name.
 
-The configured profile is **Balachandar S**. GitHub and email are set. LinkedIn stays in the config as an `example.com` placeholder until a full profile URL is added, and that placeholder is not shown in the page, footer, or contact section. Project pages are omitted because no public URLs were provided.
+There is no backend, account, or dashboard. The site builds as a Next.js app and deploys on its own.
+
+![DevFolio sample portfolio in the light theme](docs/screenshots/light-home.png)
+
+![DevFolio sample portfolio in the dark theme](docs/screenshots/dark-home.png)
+
+The screenshots are the sample profile as it renders locally. Replace that profile before you publish a fork.
+
+## Features
+
+- Home, About, Skills, Projects, Experience, Education, and Contact, in an order you choose
+- Light, dark, and system themes, with the choice remembered in the browser
+- Portrait, project art, logo, and resume from `public/` or from `http(s)` URLs
+- GitHub, email, a real LinkedIn profile URL, and extra social links
+- Skip link, keyboard focus, mobile menu, and semantic headings
+- Title, description, canonical URL, Open Graph, Twitter card, JSON-LD, sitemap, and robots
+- Zod validation that names the field when the config is invalid
+
+## Stack
+
+- Next.js 16 and React 19
+- TypeScript
+- Tailwind CSS 4
+- Zod 4
+- Vitest and Testing Library
+
+This repository is a GitHub project, not an npm package. `package.json` stays `private`.
 
 ## Requirements
 
@@ -12,62 +38,114 @@ The configured profile is **Balachandar S**. GitHub and email are set. LinkedIn 
 ## Install
 
 ```bash
+git clone https://github.com/balachandar07/devfolio.git
+cd devfolio
 npm install
 cp .env.example .env.local
 ```
 
-`NEXT_PUBLIC_SITE_URL` is optional in local development. Set it to the production origin before deploying so canonical and Open Graph URLs are correct. If it is missing or invalid, the site uses `site.url` from the portfolio config.
+If you created the repo with **Use this template**, clone your new repository instead of this one.
 
-## Scripts
+## Local development
 
 ```bash
 npm run dev
-npm test
-npm run lint
-npm run typecheck
-npm run build
-npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the dev server.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Personalize
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the local site |
+| `npm test` | Run Vitest |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run `tsc --noEmit` |
+| `npm run build` | Create the production build |
+| `npm start` | Serve the production build |
 
-1. Replace the sample fields in [`src/config/portfolio.json`](src/config/portfolio.json). Every field is documented in [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md). [`examples/portfolio.example.json`](examples/portfolio.example.json) is a copy-ready starting point and is not loaded by the app.
-2. Replace the portrait, project images, logo, and resume under `public/`. Keep the paths in the JSON aligned with those files, or point `image` and `resumeUrl` at your own `http(s)` URLs.
-3. Replace `socials.linkedin` with a full `https://www.linkedin.com/in/...` profile URL when you have one. An `example.com` value, or a LinkedIn URL with no profile slug, stays hidden. `site.sampleNotice` is optional and is omitted from this profile.
-4. Run `npm run dev`. If the JSON does not match the schema, the error lists the field path.
+## Configuration
+
+Personal content lives in [`src/config/portfolio.json`](src/config/portfolio.json). Components do not contain the sample owner's name, links, or biography.
+
+Every field is documented in [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md). [`examples/portfolio.example.json`](examples/portfolio.example.json) is a valid starting file. The app does not load it. Copy values from it into `src/config/portfolio.json` when you want a clean profile.
+
+`npm run dev` and `npm run build` validate the JSON. An invalid file stops the build and names the field, for example `socials.email: Enter an email address`.
+
+### Replace the sample
+
+1. Edit `src/config/portfolio.json`.
+2. Replace these sample files, and keep the paths in the JSON pointed at the new files:
+
+   | Sample file | Used for |
+   | --- | --- |
+   | `public/images/balachandar.jpg` | Portrait |
+   | `public/images/projects/cloud-protect.svg` | First project image |
+   | `public/images/projects/firewall-audit.svg` | Second project image |
+   | `public/icons/logo.svg` | Navbar logo |
+   | `public/resume/bala_resume_07.pdf` | Resume download |
+
+   You can point `profile.image`, project `image`, `site.logo`, and `profile.resumeUrl` at your own root-relative paths or `http(s)` URLs instead.
+3. Leave `socials.linkedin` as a placeholder, or set a full `https://www.linkedin.com/in/<profile>` URL. `example.com` and a LinkedIn URL with no profile slug stay hidden.
+4. Leave `liveUrl` and `repositoryUrl` off a project until you have a public page or repository.
+5. Remove `site.sampleNotice` when the footer should not say the profile is a sample.
 
 Supported sections are Home, About, Skills, Projects, Experience, Education, and Contact. Set `enabled` to `false` to hide a section and its navigation link. Reorder them with `sectionOrder`.
 
-Theme mode accepts `system`, `light`, or `dark`. Phase 1 includes the `indigo` preset. See [docs/architecture.md](docs/architecture.md) for how another preset plugs in later.
+## Theming
 
-## Deploy
+`theme.defaultMode` accepts `system`, `light`, or `dark`. The sample uses `system`. The visitor can still switch themes, and the browser remembers that choice.
 
-Push the repository to GitHub and import it in Vercel. The framework preset is Next.js. Set `NEXT_PUBLIC_SITE_URL` to the public site origin, for example `https://your-domain.com`.
+`theme.preset` is `indigo`. Accent colors are CSS variables. Another preset needs a new value in `themePresets` and matching `:root[data-preset="name"]` and `.dark[data-preset="name"]` rules in [`src/styles/theme.css`](src/styles/theme.css). See [`docs/architecture.md`](docs/architecture.md).
+
+## Environment
+
+Copy [`.env.example`](.env.example) to `.env.local`. Do not commit `.env.local`.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | No locally | Public origin used for the canonical URL, Open Graph URL, sitemap, and robots. Example: `https://your-domain.com` |
+
+If the variable is missing or not an `http` or `https` URL, the site uses `site.url` from the portfolio config. The sample value is `http://localhost:3000`. Set the variable in production so shared links do not point at localhost.
+
+## Deploy on Vercel
+
+1. Push your repository to GitHub.
+2. In Vercel, import the repository. The framework preset is Next.js.
+3. Set `NEXT_PUBLIC_SITE_URL` to the public origin, including `https://`, with no trailing path.
+4. Deploy. `npm run build` runs during the deployment.
+
+No database, secret, or server process is required for this static site.
+
+## Use this repository as a template
+
+A template lets someone start a new repository without forking the sample history.
+
+1. Open the repository on GitHub.
+2. Go to **Settings → General**.
+3. Check **Template repository**.
+
+Visitors then use **Use this template → Create a new repository**, clone that repository, and follow [Replace the sample](#replace-the-sample).
 
 ## Project structure
 
 ```text
 src/
-  app/                 routes, metadata, global styles
-  components/
-    layout/            navbar, footer, container, section
-    sections/          hero and portfolio sections
-    ui/                buttons, headings, social links
-    theme/             theme provider and toggle
+  app/                 routes, metadata, sitemap, robots
+  components/          layout, sections, buttons, theme
   config/portfolio.json
   lib/                 validation, metadata, helpers
-  types/portfolio.ts
   styles/theme.css
-public/
-  images/
-  icons/
-  resume/
-docs/
+  types/portfolio.ts
+public/                portrait, project art, logo, resume
+examples/              copy-ready config, not loaded by the app
+docs/                  configuration, architecture, screenshots
 tests/
 ```
 
-## Phase 1 scope
+## Contributing
 
-This release is the portfolio frontend only. It does not include a backend, authentication, or a dashboard. The Zod schema is the document shape a future API can return without rewriting the sections.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. Report a security issue through [`SECURITY.md`](SECURITY.md), not through a public issue.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 DevFolio contributors.

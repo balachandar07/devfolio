@@ -15,8 +15,8 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 | 1. Foundation and UI | `feature/phase-1-final-polish` | MERGED | Static Next.js portfolio on `main` at `bde11ac` |
 | 2. Portfolio sections | `feature/phase-2-portfolio-sections` | MERGED | Every existing section is covered by tests; no personal content is hardcoded; light, dark, and responsive layouts still work |
 | 3. Configuration engine | `feature/phase-3-configuration-engine` | MERGED | Another developer can retarget the site from configuration files without editing React components, and the current Balachandar file still validates |
-| 4. Quality and polish | `feature/phase-4-quality-polish` | READY FOR REVIEW | Accessibility, SEO, performance, and automated checks pass without new product scope |
-| 5. Open-source release | `feature/phase-5-open-source-release` | NOT STARTED | A new user can fork, replace the sample profile, and deploy from the README |
+| 4. Quality and polish | `feature/phase-4-quality-polish` | MERGED | Accessibility, SEO, performance, and automated checks pass without new product scope |
+| 5. Open-source release | `feature/phase-5-open-source-release` | READY FOR REVIEW | A new user can fork, replace the sample profile, and deploy from the README |
 | 6. Dynamic portfolio builder | `feature/phase-6-*` | NOT STARTED | Design is approved after Phase 5. Implementation is split into reviewable branches. The static JSON site keeps working |
 
 ## Phase 1 — Foundation and UI
@@ -72,10 +72,9 @@ The Balachandar file must keep validating without a migration.
 
 ## Phase 4 — Quality and polish
 
-**Status:** READY FOR REVIEW
+**Status:** MERGED
 **Branch:** `feature/phase-4-quality-polish`
-**Commit:** `4b30cb8`
-**Not merged.**
+**Commit:** `e21a2d4` on `origin/main`
 **Goal:** Harden the existing site. Do not add a new product surface.
 
 **Deliverables:**
@@ -92,8 +91,10 @@ No new dependency unless an existing tool cannot do the job.
 
 ## Phase 5 — Open-source release
 
-**Status:** NOT STARTED  
-**Branch:** `feature/phase-5-open-source-release`  
+**Status:** READY FOR REVIEW
+**Branch:** `feature/phase-5-open-source-release`
+**Commit:** `93a1a7a`
+**Not merged.**
 **Goal:** A beginner can fork DevFolio, replace the sample owner, and deploy it.
 
 **Deliverables:**
