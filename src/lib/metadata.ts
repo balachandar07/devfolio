@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { resolveAssetUrl } from "@/lib/assets";
 import { getSiteUrl } from "@/lib/portfolio";
 import type { Portfolio } from "@/types/portfolio";
 
 export function createMetadata(portfolio: Portfolio): Metadata {
   const siteUrl = getSiteUrl(portfolio);
+  const image = resolveAssetUrl(portfolio.profile.image);
 
   return {
     metadataBase: new URL(siteUrl),
@@ -23,7 +25,7 @@ export function createMetadata(portfolio: Portfolio): Metadata {
       locale: portfolio.site.locale,
       images: [
         {
-          url: portfolio.profile.image,
+          url: image,
           alt: portfolio.profile.imageAlt,
         },
       ],
@@ -32,7 +34,7 @@ export function createMetadata(portfolio: Portfolio): Metadata {
       card: "summary_large_image",
       title: portfolio.site.title,
       description: portfolio.site.description,
-      images: [{ url: portfolio.profile.image, alt: portfolio.profile.imageAlt }],
+      images: [{ url: image, alt: portfolio.profile.imageAlt }],
     },
     robots: { index: true, follow: true },
   };

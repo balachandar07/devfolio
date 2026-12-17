@@ -1,9 +1,10 @@
 import { ArrowRight, Download, MapPin } from "lucide-react";
-import Image from "next/image";
 import { Container } from "@/components/layout/Container";
+import { PortfolioImage } from "@/components/portfolio/PortfolioImage";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { SocialLinks } from "@/components/ui/SocialLinks";
+import { resolveAssetUrl } from "@/lib/assets";
 import type { Profile, Socials } from "@/types/portfolio";
 
 type HeroProps = {
@@ -48,7 +49,7 @@ export function Hero({ id, profile, socials, projectsHref }: HeroProps) {
               {profile.location}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <PrimaryButton href={profile.resumeUrl} download>
+              <PrimaryButton href={resolveAssetUrl(profile.resumeUrl)} download>
                 <Download className="size-4" aria-hidden="true" />
                 {profile.resumeLabel}
               </PrimaryButton>
@@ -63,7 +64,7 @@ export function Hero({ id, profile, socials, projectsHref }: HeroProps) {
             <div className="relative mx-auto w-full max-w-xs sm:max-w-sm">
               <div aria-hidden="true" className="portrait-glow absolute -inset-6 rounded-full opacity-25 blur-2xl" />
               <div className="relative rounded-full border border-border bg-card p-3 shadow-card">
-                <Image
+                <PortfolioImage
                   src={profile.image}
                   alt={profile.imageAlt}
                   width={320}

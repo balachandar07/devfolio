@@ -1,6 +1,6 @@
 import { ExternalLink, Github } from "lucide-react";
-import Image from "next/image";
 import { Container } from "@/components/layout/Container";
+import { PortfolioImage } from "@/components/portfolio/PortfolioImage";
 import { Section } from "@/components/layout/Section";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
@@ -33,7 +33,7 @@ export function Projects({ section, projects }: ProjectsProps) {
                 className="grid items-center gap-6 rounded-3xl border border-border bg-card p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30 sm:p-6 lg:grid-cols-2 lg:gap-10 motion-reduce:hover:translate-y-0"
               >
                 <div className={cn("min-w-0 overflow-hidden rounded-2xl bg-surface", index % 2 === 1 && "lg:order-2")}>
-                  <Image
+                  <PortfolioImage
                     src={project.image}
                     alt={project.imageAlt}
                     width={800}

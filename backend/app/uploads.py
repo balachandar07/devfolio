@@ -40,6 +40,10 @@ def read_upload(file: UploadFile) -> tuple[bytes, str, str]:
     return data, detected, media_type
 
 
+def valid_stored_name(stored_name: str) -> bool:
+    return _STORED_NAME.fullmatch(stored_name) is not None
+
+
 def save_upload(directory: str, data: bytes, extension: str) -> tuple[str, Path]:
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
@@ -50,7 +54,7 @@ def save_upload(directory: str, data: bytes, extension: str) -> tuple[str, Path]
 
 
 def stored_file(directory: str, stored_name: str) -> Path:
-    if _STORED_NAME.fullmatch(stored_name) is None:
+    if not valid_stored_name(stored_name):
         raise HTTPException(status_code=404, detail="Not found")
     root = Path(directory).resolve()
     path = (root / stored_name).resolve()
