@@ -21,6 +21,7 @@
 ## Phase 3 — READY FOR REVIEW
 
 - Branch: `feature/phase-3-configuration-engine`
+- Implementation commit: `e38d39f`
 - Not merged
 - Adds defaults for theme, section order, section visibility, empty collections, and extra social links
 - Documents every field in `docs/CONFIGURATION.md`

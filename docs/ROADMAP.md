@@ -56,6 +56,7 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 
 **Status:** READY FOR REVIEW
 **Branch:** `feature/phase-3-configuration-engine`
+**Commit:** `e38d39f`
 **Not merged.**
 **Goal:** Make the JSON contract the only place a new portfolio is authored.
 
