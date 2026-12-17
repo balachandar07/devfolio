@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 6 portfolio editing is `MERGED` on `origin/main` at `34c76af`. Uploads are `READY FOR REVIEW` on `feature/phase-6-uploads` and are not merged. Publishing and the dashboard stay `NOT STARTED`.
+Phase 6 uploads are `MERGED` on `origin/main` at `c517d04`. The builder dashboard is `READY FOR REVIEW` on `feature/phase-6-builder-dashboard` and is not merged. Publishing stays `NOT STARTED`.
 
 ## Current repository
 

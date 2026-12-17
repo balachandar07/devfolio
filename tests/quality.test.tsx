@@ -67,9 +67,9 @@ describe("quality checks", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Balachandar S" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: portfolio.sections.projects.title })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: portfolio.skills[0]?.name })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Primary" }).querySelector('a[href="#contact"]')).toHaveAttribute(
+    expect(screen.getByRole("navigation", { name: "Primary" }).querySelector('a[href="/#contact"]')).toHaveAttribute(
       "href",
-      "#contact",
+      "/#contact",
     );
     expect(screen.getByRole("img", { name: portfolio.profile.imageAlt })).toHaveAttribute(
       "sizes",
@@ -140,7 +140,7 @@ describe("quality checks", () => {
       },
     ]);
     expect(robots()).toEqual({
-      rules: { userAgent: "*", allow: "/" },
+      rules: { userAgent: "*", allow: "/", disallow: "/builder" },
       sitemap: `${siteUrl}/sitemap.xml`,
     });
     expect(rawPortfolio.profile.name).toBe("Balachandar S");

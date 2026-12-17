@@ -99,7 +99,7 @@ export function Navbar({ brand, logoSrc, homeHref, items }: NavbarProps) {
             {items.map((item) => (
               <li key={item.id}>
                 <a
-                  href={`#${item.id}`}
+                  href={`/#${item.id}`}
                   aria-current={activeId === item.id ? "location" : undefined}
                   className={navLinkClass(activeId === item.id)}
                   onClick={() => setActiveId(item.id)}
@@ -111,6 +111,9 @@ export function Navbar({ brand, logoSrc, homeHref, items }: NavbarProps) {
           </ul>
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
+          <a href="/builder" className={navLinkClass(false)}>
+            Builder
+          </a>
           <ThemeToggle />
           <button
             ref={menuButtonRef}
@@ -135,10 +138,15 @@ export function Navbar({ brand, logoSrc, homeHref, items }: NavbarProps) {
         >
           <Container className="py-3">
             <ul className="flex flex-col">
+              <li>
+                <a href="/builder" className={cn(navLinkClass(false), "w-full justify-start px-3 py-3")} onClick={closeMenu}>
+                  Builder
+                </a>
+              </li>
               {items.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
+                    href={`/#${item.id}`}
                     aria-current={activeId === item.id ? "location" : undefined}
                     className={cn(navLinkClass(activeId === item.id), "w-full justify-start px-3 py-3")}
                     onClick={() => {

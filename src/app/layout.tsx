@@ -23,7 +23,7 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const portfolio = getPortfolio();
   const navigation = getNavigation(portfolio);
-  const homeHref = `#${navigation[0]?.id ?? portfolio.sections.home.id}`;
+  const homeHref = `/#${navigation[0]?.id ?? portfolio.sections.home.id}`;
   const jsonLd = serializeJsonLd(buildPersonJsonLd(portfolio, getSiteUrl(portfolio)));
 
   return (

@@ -146,7 +146,7 @@ tests/
 
 The public site does not need an API. Leave `NEXT_PUBLIC_API_URL` unset and the portfolio continues to come from `src/config/portfolio.json`.
 
-The optional FastAPI service is in [`backend/`](backend/README.md). Its design is [`docs/PHASE_6_DESIGN.md`](docs/PHASE_6_DESIGN.md). Registration, editing, uploads, and publishing are not in the foundation branch.
+The optional FastAPI service is in [`backend/`](backend/README.md). Its design is [`docs/PHASE_6_DESIGN.md`](docs/PHASE_6_DESIGN.md). Start the dev server or build with `NEXT_PUBLIC_API_URL` set, then `/builder` edits a signed-in draft. Publishing is a later branch, so the public page does not switch to the API yet.
 
 ## Contributing
 
