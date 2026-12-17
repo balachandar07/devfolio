@@ -31,6 +31,7 @@
 ## Phase 4 — READY FOR REVIEW
 
 - Branch: `feature/phase-4-quality-polish`
+- Implementation commit: `4b30cb8`
 - Not merged
 - Skip link stays on screen when focused, and the open mobile menu blocks keyboard access to the page behind it
 - Portrait and logo images declare their display size

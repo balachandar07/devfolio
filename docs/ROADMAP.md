@@ -74,6 +74,7 @@ The Balachandar file must keep validating without a migration.
 
 **Status:** READY FOR REVIEW
 **Branch:** `feature/phase-4-quality-polish`
+**Commit:** `4b30cb8`
 **Not merged.**
 **Goal:** Harden the existing site. Do not add a new product surface.
 
