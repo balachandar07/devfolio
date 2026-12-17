@@ -18,15 +18,25 @@
 - Corrects `docs/architecture.md` so the backend is Phase 6, not Phase 2
 - No schema change, no new dependency, and no change to the Balachandar profile facts
 
-## Phase 3 — READY FOR REVIEW
+## Phase 3 — MERGED
 
 - Branch: `feature/phase-3-configuration-engine`
+- Merge commit: `ebeef6d` on `origin/main`
 - Implementation commit: `e38d39f`
-- Not merged
 - Adds defaults for theme, section order, section visibility, empty collections, and extra social links
 - Documents every field in `docs/CONFIGURATION.md`
 - Adds `examples/portfolio.example.json`
 - The Balachandar configuration still validates without a migration
+
+## Phase 4 — READY FOR REVIEW
+
+- Branch: `feature/phase-4-quality-polish`
+- Implementation commit: `4b30cb8`
+- Not merged
+- Skip link stays on screen when focused, and the open mobile menu blocks keyboard access to the page behind it
+- Portrait and logo images declare their display size
+- Structured data includes the portrait URL and extra social links, and the Twitter card includes the portrait description
+- No new dependency and no change to the Balachandar profile facts
 
 ### Known limits
 

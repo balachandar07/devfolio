@@ -60,6 +60,13 @@ export function Navbar({ brand, logoSrc, homeHref, items }: NavbarProps) {
       return;
     }
 
+    const background = [document.getElementById("main"), document.querySelector("footer")].filter(
+      (element): element is HTMLElement => element instanceof HTMLElement,
+    );
+    background.forEach((element) => {
+      element.inert = true;
+    });
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -73,6 +80,9 @@ export function Navbar({ brand, logoSrc, homeHref, items }: NavbarProps) {
     menuRef.current?.focus();
 
     return () => {
+      background.forEach((element) => {
+        element.inert = false;
+      });
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
     };

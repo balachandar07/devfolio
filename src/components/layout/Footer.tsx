@@ -46,7 +46,10 @@ export function Footer({ name, brand, copyrightYear, homeHref, sampleNotice }: F
           </p>
           <p>
             Built with{" "}
-            <a href={homeHref} className="font-semibold text-foreground hover:text-accent-text">
+            <a
+              href={homeHref}
+              className="rounded-sm font-semibold text-foreground hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
               {brand}
             </a>
           </p>
