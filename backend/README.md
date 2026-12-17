@@ -2,7 +2,7 @@
 
 This service is optional. The Next.js portfolio builds and runs from `src/config/portfolio.json` when `NEXT_PUBLIC_API_URL` is unset.
 
-The design lives in [`docs/PHASE_6_DESIGN.md`](../docs/PHASE_6_DESIGN.md). This directory provides the app shell, the database, registration, login, and owner checks. Editing, uploads, and publishing are later branches.
+The design lives in [`docs/PHASE_6_DESIGN.md`](../docs/PHASE_6_DESIGN.md). This directory provides the app shell, the database, registration, login, owner editing, and image or resume uploads. Publishing is a later branch.
 
 ## Requirements
 
@@ -34,7 +34,9 @@ Health check: [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1
 
 `POST /api/v1/auth/register` takes an email and a password of at least 8 characters. It stores an Argon2id hash and creates one unpublished portfolio. `POST /api/v1/auth/login` returns a bearer token. Unknown emails and wrong passwords use the same error. `GET /api/v1/portfolio` requires that token and returns only the caller's draft.
 
-The same token can update profile, site, socials, skills, projects, experience, and education. Another user's item id returns 404. Uploads and publishing are not included yet.
+The same token can update profile, site, socials, skills, projects, experience, and education. Another user's item id returns 404.
+
+`POST /api/v1/uploads` accepts one JPEG, PNG, or WebP image up to 2 MB, or one PDF resume up to 5 MB. The file signature has to match the extension. Executables, HTML, scripts, and SVG uploads are rejected. The stored name is a generated id. `GET /api/v1/uploads/{stored_name}` sends `X-Content-Type-Options: nosniff`. Publishing is not included yet.
 
 ## Tests
 
@@ -52,4 +54,4 @@ The tests use SQLite. They do not need Docker or the example password.
 | `JWT_SECRET` | Signing key for access tokens. Replace the example value. |
 | `JWT_EXPIRE_MINUTES` | Access-token lifetime in minutes |
 | `CORS_ORIGINS` | Comma-separated frontend origins |
-| `UPLOAD_DIR` | File directory reserved for the uploads branch |
+| `UPLOAD_DIR` | Directory for stored images and resumes |

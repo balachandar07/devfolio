@@ -17,7 +17,7 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 | 3. Configuration engine | `feature/phase-3-configuration-engine` | MERGED | Another developer can retarget the site from configuration files without editing React components, and the current Balachandar file still validates |
 | 4. Quality and polish | `feature/phase-4-quality-polish` | MERGED | Accessibility, SEO, performance, and automated checks pass without new product scope |
 | 5. Open-source release | `feature/phase-5-open-source-release` | MERGED | A new user can fork, replace the sample profile, and deploy from the README |
-| 6. Dynamic portfolio builder | `feature/phase-6-portfolio-crud` | READY FOR REVIEW | Authentication is merged. Portfolio editing is in review. Uploads, publishing, and the dashboard stay blocked. The static JSON site keeps working |
+| 6. Dynamic portfolio builder | `feature/phase-6-uploads` | READY FOR REVIEW | Portfolio editing is merged. Image and resume uploads are in review. Publishing and the dashboard stay blocked. The static JSON site keeps working |
 
 ## Phase 1 — Foundation and UI
 
@@ -119,11 +119,14 @@ No private company URLs, credentials, or infrastructure details.
 **Authentication status:** MERGED
 **Authentication branch:** `feature/phase-6-authentication`
 **Authentication commit:** `755daa2` on `origin/main`
-**Editing status:** READY FOR REVIEW
+**Editing status:** MERGED
 **Editing branch:** `feature/phase-6-portfolio-crud`
-**Editing commit:** `7d4a4ee`
+**Editing commit:** `34c76af` on `origin/main`
+**Uploads status:** READY FOR REVIEW
+**Uploads branch:** `feature/phase-6-uploads`
+**Uploads commit:** `d5dadd2`
 **Not merged.**
-The design is `docs/PHASE_6_DESIGN.md`. Uploads, publishing, and the dashboard stay `NOT STARTED`.
+The design is `docs/PHASE_6_DESIGN.md`. Publishing and the dashboard stay `NOT STARTED`.
 
 **Target shape:**
 
