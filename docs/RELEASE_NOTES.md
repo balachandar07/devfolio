@@ -28,15 +28,31 @@
 - Adds `examples/portfolio.example.json`
 - The Balachandar configuration still validates without a migration
 
-## Phase 4 — READY FOR REVIEW
+## Phase 4 — MERGED
 
 - Branch: `feature/phase-4-quality-polish`
+- Merge commit: `e21a2d4` on `origin/main`
 - Implementation commit: `4b30cb8`
-- Not merged
 - Skip link stays on screen when focused, and the open mobile menu blocks keyboard access to the page behind it
 - Portrait and logo images declare their display size
 - Structured data includes the portrait URL and extra social links, and the Twitter card includes the portrait description
 - No new dependency and no change to the Balachandar profile facts
+
+## Phase 5 — READY FOR REVIEW
+
+- Branch: `feature/phase-5-open-source-release`
+- Not merged
+- README for a first-time fork, with light and dark screenshots of the running sample
+- `CONTRIBUTING.md`, `SECURITY.md`, issue templates, and a pull request template
+- `NEXT_PUBLIC_SITE_URL` and GitHub template-repository steps are documented
+- MIT license reviewed. The notice stays “Copyright (c) 2026 DevFolio contributors”
+- No GitHub Release was created
+
+## 0.1.0 — first public template
+
+This is the static template on `main` after Phases 1–4, plus the Phase 5 docs when that pull request merges. It is not a GitHub Release.
+
+A fork can replace `src/config/portfolio.json` and the sample files under `public/`, set `NEXT_PUBLIC_SITE_URL`, and deploy to Vercel. The sample owner remains Balachandar S until that file is edited.
 
 ### Known limits
 
