@@ -142,6 +142,12 @@ docs/                  configuration, architecture, screenshots
 tests/
 ```
 
+## Backend
+
+The public site does not need an API. Leave `NEXT_PUBLIC_API_URL` unset and the portfolio continues to come from `src/config/portfolio.json`.
+
+The optional FastAPI service is in [`backend/`](backend/README.md). Its design is [`docs/PHASE_6_DESIGN.md`](docs/PHASE_6_DESIGN.md). Registration, editing, uploads, and publishing are not in the foundation branch.
+
 ## Contributing
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. Report a security issue through [`SECURITY.md`](SECURITY.md), not through a public issue.
