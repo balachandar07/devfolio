@@ -115,6 +115,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 publishing — READY FOR REVIEW
 
 - Branch: `feature/phase-6-publishing`
+- Implementation commit: `fc57bb6`
 - Not merged
 - Publish and unpublish a complete draft
 - `GET /api/v1/public/{slug}` returns only a published document, without owner ids

@@ -130,6 +130,7 @@ No private company URLs, credentials, or infrastructure details.
 **Dashboard commit:** `38e9102` on `origin/main`
 **Publishing status:** READY FOR REVIEW
 **Publishing branch:** `feature/phase-6-publishing`
+**Publishing commit:** `fc57bb6`
 **Not merged.**
 The design is `docs/PHASE_6_DESIGN.md`.
 
