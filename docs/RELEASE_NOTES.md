@@ -107,6 +107,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 builder dashboard — READY FOR REVIEW
 
 - Branch: `feature/phase-6-builder-dashboard`
+- Implementation commit: `838513e`
 - Not merged
 - `/builder` signs in and edits profile, site, socials, skills, projects, experience, education, and uploads
 - With `NEXT_PUBLIC_API_URL` unset, the builder does not call the API

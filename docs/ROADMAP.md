@@ -127,6 +127,7 @@ No private company URLs, credentials, or infrastructure details.
 **Uploads commit:** `c517d04` on `origin/main`
 **Dashboard status:** READY FOR REVIEW
 **Dashboard branch:** `feature/phase-6-builder-dashboard`
+**Dashboard commit:** `838513e`
 **Not merged.**
 The design is `docs/PHASE_6_DESIGN.md`. Publishing stays `NOT STARTED`.
 
