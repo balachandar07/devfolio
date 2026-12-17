@@ -112,6 +112,7 @@ No private company URLs, credentials, or infrastructure details.
 
 **Status:** READY FOR REVIEW
 **Branch:** `feature/phase-6-design`
+**Commit:** `76d102d`
 **Not merged.**
 **This branch is the design only.** The design is `docs/PHASE_6_DESIGN.md`. Implementation branches stay `NOT STARTED` until this design is approved.
 

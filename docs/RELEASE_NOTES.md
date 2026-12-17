@@ -63,6 +63,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Phase 6 design — READY FOR REVIEW
 
 - Branch: `feature/phase-6-design`
+- Implementation commit: `76d102d`
 - Not merged
 - Technical design only, in `docs/PHASE_6_DESIGN.md`
 - No backend code, database, or dashboard
