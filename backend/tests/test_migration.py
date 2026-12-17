@@ -18,7 +18,7 @@ EXPECTED_TABLES = {
 def test_initial_migration_creates_the_portfolio_tables(tmp_path, monkeypatch) -> None:
     database = tmp_path / "devfolio.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite+pysqlite:///{database}")
-    monkeypatch.setenv("JWT_SECRET", "test-only-secret")
+    monkeypatch.setenv("JWT_SECRET", "test-only-secret-must-be-32-bytes")
     get_settings.cache_clear()
 
     config = Config("alembic.ini")

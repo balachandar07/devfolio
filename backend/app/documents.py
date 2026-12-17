@@ -1,0 +1,70 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import EducationItem, ExperienceItem, Portfolio, Project, SkillGroup
+
+
+def draft_document(session: Session, portfolio: Portfolio) -> dict[str, object]:
+    skills = session.scalars(
+        select(SkillGroup).where(SkillGroup.portfolio_id == portfolio.id).order_by(SkillGroup.position)
+    ).all()
+    projects = session.scalars(
+        select(Project).where(Project.portfolio_id == portfolio.id).order_by(Project.position)
+    ).all()
+    experience = session.scalars(
+        select(ExperienceItem).where(ExperienceItem.portfolio_id == portfolio.id).order_by(ExperienceItem.position)
+    ).all()
+    education = session.scalars(
+        select(EducationItem).where(EducationItem.portfolio_id == portfolio.id).order_by(EducationItem.position)
+    ).all()
+
+    return {
+        "id": str(portfolio.id),
+        "published": portfolio.published,
+        "site": portfolio.site,
+        "profile": portfolio.profile,
+        "socials": portfolio.socials,
+        "theme": portfolio.theme,
+        "sectionOrder": portfolio.section_order,
+        "sections": portfolio.sections,
+        "skills": [{"name": item.name, "icon": item.icon, "items": item.items} for item in skills],
+        "projects": [_project(item) for item in projects],
+        "experience": [
+            {
+                "role": item.role,
+                "organization": item.organization,
+                "location": item.location,
+                "start": item.start,
+                "end": item.end,
+                "summary": item.summary,
+                "highlights": item.highlights,
+            }
+            for item in experience
+        ],
+        "education": [
+            {
+                "credential": item.credential,
+                "organization": item.organization,
+                "location": item.location,
+                "start": item.start,
+                "end": item.end,
+                "summary": item.summary,
+            }
+            for item in education
+        ],
+    }
+
+
+def _project(item: Project) -> dict[str, object]:
+    document: dict[str, object] = {
+        "name": item.name,
+        "summary": item.summary,
+        "technologies": item.technologies,
+        "image": item.image,
+        "imageAlt": item.image_alt,
+    }
+    if item.live_url:
+        document["liveUrl"] = item.live_url
+    if item.repository_url:
+        document["repositoryUrl"] = item.repository_url
+    return document
