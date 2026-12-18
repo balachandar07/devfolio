@@ -137,6 +137,7 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 ## Card-free file storage — READY FOR REVIEW
 
 - Branch: `feature/card-free-file-storage`
+- Implementation commit: `9b8baeb`
 - Not merged
 - Production can store uploads in Cloudinary Free, which does not require a credit card
 - Files are uploaded as authenticated assets. The API secret stays on the server

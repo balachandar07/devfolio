@@ -19,7 +19,7 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 | 5. Open-source release | `feature/phase-5-open-source-release` | MERGED | A new user can fork, replace the sample profile, and deploy from the README |
 | 6. Dynamic portfolio builder | `feature/phase-6-publishing` | MERGED | A signed-in user can publish a complete draft, and an unpublished document falls back to the static JSON portfolio |
 | Production hosting | `feature/production-deployment-readiness` | MERGED | Free-tier Neon, Render, and Vercel settings are on `main` at `66ded41`. File storage can use Cloudinary or optional R2 |
-| Card-free file storage | `feature/card-free-file-storage` | READY FOR REVIEW | Production uploads can use Cloudinary without a payment card. Not merged |
+| Card-free file storage | `feature/card-free-file-storage` | READY FOR REVIEW | Production uploads can use Cloudinary without a payment card. Implementation `9b8baeb`. Not merged |
 
 ## Phase 1 — Foundation and UI
 
@@ -147,6 +147,7 @@ Prepared for Vercel Hobby, a Render free web service, and Neon free PostgreSQL. 
 
 **Status:** READY FOR REVIEW
 **Branch:** `feature/card-free-file-storage`
+**Implementation:** `9b8baeb`
 **Not merged.**
 
 Cloudinary Free stores images and PDF resumes without a payment card. Draft files stay private. Cloudflare R2 remains an optional provider.
