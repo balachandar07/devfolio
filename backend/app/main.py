@@ -19,8 +19,7 @@ def create_app() -> FastAPI:
     settings.validate_runtime()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     app = FastAPI(title="DevFolio API", version="0.1.0")
-    storage = "r2" if settings.uses_r2 else "local"
-    logger.info("environment=%s upload_storage=%s", settings.environment, storage)
+    logger.info("environment=%s upload_storage=%s", settings.environment, settings.selected_storage())
 
     if settings.cors_origins:
         app.add_middleware(

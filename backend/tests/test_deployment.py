@@ -2,7 +2,7 @@ import pytest
 
 from app.config import get_settings, normalize_database_url
 from app.main import create_app
-from app.storage import PRESIGN_SECONDS, R2Store, r2_client, r2_endpoint
+from app.storage import PRESIGN_SECONDS, CloudinaryStore, R2Store, delivery_signature, r2_client, r2_endpoint
 
 
 def test_remote_postgres_uses_psycopg_and_requires_ssl() -> None:
@@ -92,3 +92,68 @@ def test_r2_client_targets_the_account_endpoint(monkeypatch: pytest.MonkeyPatch)
     assert kwargs["endpoint_url"] == r2_endpoint("account123")
     assert kwargs["region_name"] == "auto"
     assert kwargs["aws_secret_access_key"] == "secret-key"
+
+
+def test_cloudinary_delivery_signature_matches_the_documented_example() -> None:
+    signature = delivery_signature("c_fill,w_300,h_250/e_grayscale/sample-authenticated.png", "abcd")
+
+    assert signature == "iDy_JeBq"
+
+
+def test_cloudinary_upload_is_private_and_the_secret_stays_on_the_server() -> None:
+    secret = "super-secret-value"
+    seen: list[object] = []
+
+    class Response:
+        def __init__(self, body: bytes) -> None:
+            self.status = 200
+            self._body = body
+
+        def read(self) -> bytes:
+            return self._body
+
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *_args: object) -> bool:
+            return False
+
+    def opener(request: object) -> Response:
+        seen.append(request)
+        url = getattr(request, "full_url")
+        body = getattr(request, "data") or b""
+        assert secret.encode() not in body
+        assert secret not in url
+        if url.endswith("/image/upload"):
+            assert b"authenticated" in body
+            return Response(b'{"type":"authenticated"}')
+        assert "/image/authenticated/s--" in url
+        return Response(b"png-bytes")
+
+    store = CloudinaryStore("demo", "123456", secret, opener)
+    key = "11111111-1111-4111-8111-111111111111.png"
+    store.put(key, b"png", "image/png")
+
+    pdf = "11111111-1111-4111-8111-111111111111.pdf"
+    assert store.delivery_url(pdf).endswith(".pdf")
+    assert "/image/authenticated/" in store.delivery_url(pdf)
+    assert store.presigned_url(key, "image/png", key, True) is None
+    assert store.read(key) == b"png-bytes"
+    assert len(seen) == 2
+
+
+def test_production_accepts_cloudinary_without_r2(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:secret@ep-test.neon.tech/neondb")
+    monkeypatch.setenv("JWT_SECRET", "production-secret-must-be-32-characters")
+    monkeypatch.setenv("CORS_ORIGINS", "https://app.vercel.app")
+    monkeypatch.setenv("CLOUDINARY_CLOUD_NAME", "demo")
+    monkeypatch.setenv("CLOUDINARY_API_KEY", "123456")
+    monkeypatch.setenv("CLOUDINARY_API_SECRET", "not-a-real-cloudinary-secret")
+    get_settings.cache_clear()
+
+    try:
+        create_app()
+        assert get_settings().selected_storage() == "cloudinary"
+    finally:
+        get_settings.cache_clear()
