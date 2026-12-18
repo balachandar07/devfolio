@@ -58,6 +58,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | --- | --- |
 | `npm run dev` | Start the local site |
 | `npm test` | Run Vitest |
+| `npm run test:e2e` | Run Playwright against a local API. Set `E2E_EMAIL` and `E2E_PASSWORD` first. See `e2e/.env.example` |
+| `npm run test:e2e:smoke` | Read-only checks against a deployed site. Set `PLAYWRIGHT_PRODUCTION_BASE_URL` and `PLAYWRIGHT_PRODUCTION_API_URL` |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run `tsc --noEmit` |
 | `npm run build` | Create the production build |
