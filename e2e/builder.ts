@@ -44,8 +44,8 @@ export async function saveProfile(page: Page): Promise<void> {
   await page.getByLabel("Projects link label").fill("Projects");
   await page.getByLabel("Introduction").fill("Builds test software.");
   await page.getByLabel("About paragraphs").fill("One paragraph.");
-  await page.getByLabel("Available label", { exact: true }).fill("Open");
-  await page.getByLabel("Unavailable label", { exact: true }).fill("Not listed");
+  await page.getByRole("textbox", { name: "Available label", exact: true }).fill("Open");
+  await page.getByRole("textbox", { name: "Unavailable label", exact: true }).fill("Not listed");
   await page.getByLabel("Portrait path or URL").fill("/images/balachandar.jpg");
   await page.getByLabel("Portrait description").fill("Portrait");
   await page.getByLabel("Resume path or URL").fill("/resume/bala_resume_07.pdf");
@@ -57,14 +57,13 @@ export async function saveProfile(page: Page): Promise<void> {
 export async function saveSite(page: Page): Promise<void> {
   await openPanel(page, "Site");
   await page.getByLabel("Brand").fill("E2E Folio");
-  await page.getByLabel("Title", { exact: true }).first().fill("Example Owner | Engineer");
+  await page.getByRole("textbox", { name: "Title", exact: true }).first().fill("Example Owner | Engineer");
   await page.getByLabel("Site URL").fill("http://127.0.0.1:3000");
   await page.getByLabel("Locale").fill("en");
   await page.getByLabel("Copyright year").fill("2026");
   await page.getByLabel("Logo path or URL").fill("/icons/logo.svg");
   await page.getByRole("textbox", { name: "Description" }).first().fill("A portfolio built by the end-to-end test.");
   await page.getByLabel("Keywords").fill("testing");
-  await page.getByLabel("Sample notice").fill("End-to-end sample.");
   const home = page.getByRole("group", { name: "home" });
   await home.getByLabel("Label").fill("Home");
   for (const id of sections) {

@@ -5,15 +5,17 @@ import { Section } from "@/components/layout/Section";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { emptySectionMessage, type PortfolioSource } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import type { ContentSection, Project } from "@/types/portfolio";
 
 type ProjectsProps = {
   section: ContentSection;
   projects: Project[];
+  source?: PortfolioSource;
 };
 
-export function Projects({ section, projects }: ProjectsProps) {
+export function Projects({ section, projects, source = "file" }: ProjectsProps) {
   return (
     <Section id={section.id}>
       <Container>
@@ -24,7 +26,7 @@ export function Projects({ section, projects }: ProjectsProps) {
           description={section.description}
         />
         {projects.length === 0 ? (
-          <EmptyState>Add projects in portfolio.json to show them here.</EmptyState>
+          <EmptyState>{emptySectionMessage(source, "projects")}</EmptyState>
         ) : (
           <div className="space-y-6">
             {projects.map((project, index) => (

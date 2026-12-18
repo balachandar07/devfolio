@@ -6,6 +6,17 @@ test("the public page uses the sample portfolio when the API is unset", async ({
   await expect(page).toHaveTitle(/Balachandar S/);
 });
 
+test("a tablet-width window opens the menu and a wide window shows the links", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "About" })).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "About" })).toBeVisible();
+});
+
 test("desktop navigation is visible and a phone uses the menu button", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");

@@ -13,7 +13,7 @@ export type DraftRecord = {
     keywords: string[];
     copyrightYear: string;
     logo: string;
-    sampleNotice?: string;
+    sampleNotice?: string | null;
   } | null;
   profile: {
     name: string;

@@ -113,6 +113,10 @@ test("the owner can edit, upload, preview, publish, and restore the sample page"
 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Example Owner" })).toBeVisible();
+  await expect(page.getByText("Add skill groups in the builder to show them here.")).toBeVisible();
+  await expect(page.getByText("Add projects in the builder to show them here.")).toBeVisible();
+  await expect(page.getByText("Add experience in the builder to show it here.")).toBeVisible();
+  await expect(page.getByText("Add education in the builder to show it here.")).toBeVisible();
 
   await page.goto("/builder");
   await page.getByRole("button", { name: "Unpublish" }).click();

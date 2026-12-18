@@ -2,14 +2,16 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { emptySectionMessage, type PortfolioSource } from "@/lib/portfolio";
 import type { ContentSection, EducationItem } from "@/types/portfolio";
 
 type EducationProps = {
   section: ContentSection;
   education: EducationItem[];
+  source?: PortfolioSource;
 };
 
-export function Education({ section, education }: EducationProps) {
+export function Education({ section, education, source = "file" }: EducationProps) {
   return (
     <Section id={section.id}>
       <Container>
@@ -20,7 +22,7 @@ export function Education({ section, education }: EducationProps) {
           description={section.description}
         />
         {education.length === 0 ? (
-          <EmptyState>Add education in portfolio.json to show it here.</EmptyState>
+          <EmptyState>{emptySectionMessage(source, "education")}</EmptyState>
         ) : (
           <ul
             className={

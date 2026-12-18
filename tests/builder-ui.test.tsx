@@ -49,8 +49,8 @@ describe("builder screen", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<BuilderApp apiUrl="http://127.0.0.1:8000" />);
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse" } });
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password *"), { target: { value: "correct-horse" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByRole("button", { name: "Save profile" })).toBeInTheDocument();
@@ -77,10 +77,83 @@ describe("builder screen", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<BuilderApp apiUrl="http://127.0.0.1:8000" />);
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "short" } });
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password *"), { target: { value: "short" } });
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
+    const password = screen.getByLabelText("Password *");
+    expect(password).toHaveAttribute("aria-invalid", "true");
+    expect(password).toHaveAttribute("aria-required", "true");
+    expect(password).toHaveAttribute("autocomplete", "current-password");
+    expect(screen.getByLabelText("Email *")).toHaveAttribute("autocomplete", "email");
+    expect(document.getElementById(password.getAttribute("aria-describedby") ?? "")).toHaveTextContent(
+      "Use at least 8 characters",
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Use at least 8 characters");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid email beside the field", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BuilderApp apiUrl="http://127.0.0.1:8000" />);
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "not-an-email" } });
+    fireEvent.change(screen.getByLabelText("Password *"), { target: { value: "correct-horse" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(screen.getByLabelText("Email *")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter an email address");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows a signing-in label while the request is in progress", async () => {
+    vi.stubGlobal("fetch", () => new Promise(() => {}));
+    render(<BuilderApp apiUrl="http://127.0.0.1:8000" />);
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password *"), { target: { value: "correct-horse" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("button", { name: "Signing in" })).toBeDisabled();
+  });
+
+  it("shows the field error for an empty profile and does not save it", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: "token-1", token_type: "bearer", expires_in: 60 }))
+      .mockResolvedValueOnce(jsonResponse(draft));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BuilderApp apiUrl="http://127.0.0.1:8000" />);
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password *"), { target: { value: "correct-horse" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Save profile" }));
+
+    const name = screen.getByLabelText("Name *");
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    expect(document.getElementById(name.getAttribute("aria-describedby") ?? "")).toHaveTextContent("Enter a value");
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a value");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects an oversized image before upload", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: "token-1", token_type: "bearer", expires_in: 60 }))
+      .mockResolvedValueOnce(jsonResponse(draft));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BuilderApp apiUrl="http://127.0.0.1:8000" />);
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password *"), { target: { value: "correct-horse" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Uploads" }));
+
+    const file = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "big.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText("Image or resume"), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole("button", { name: "Upload file" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Image files must be 2 MB or smaller");
+    expect(screen.getByRole("button", { name: "Upload file" })).toBeEnabled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
