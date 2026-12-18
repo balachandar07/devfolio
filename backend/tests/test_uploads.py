@@ -66,6 +66,7 @@ def test_owner_can_upload_an_image_or_resume(client: TestClient) -> None:
     assert download.status_code == 200
     assert download.content == PNG
     assert download.headers["content-type"].startswith("image/png")
+    assert download.headers["cache-control"] == "private, no-store"
     assert download.headers["x-content-type-options"] == "nosniff"
     assert "default-src 'none'" in download.headers["content-security-policy"]
 
@@ -189,6 +190,7 @@ def test_draft_upload_is_private_until_the_published_portfolio_uses_it(client: T
     published = client.get(url)
     assert published.status_code == 200
     assert published.content == PNG
+    assert published.headers["cache-control"] == "private, no-store"
 
     assert client.post("/api/v1/portfolio/unpublish", headers=headers).status_code == 200
     assert client.get(url).status_code == 404
@@ -228,3 +230,36 @@ def test_r2_download_redirects_to_a_presigned_url(client: TestClient, monkeypatc
     assert "aws_secret" not in response.headers["location"]
     assert response.headers["cache-control"] == "private, no-store"
     assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_streamed_download_is_not_stored(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    class StreamingStore:
+        def put(self, key: str, data: bytes, media_type: str) -> None:
+            self.payload = data
+            self.media_type = media_type
+            self.key = key
+
+        def delete(self, key: str) -> None:
+            del key
+
+        def read(self, key: str) -> bytes:
+            assert key == self.key
+            return self.payload
+
+        def presigned_url(self, key: str, media_type: str, filename: str, inline: bool) -> None:
+            del key, media_type, filename, inline
+            return None
+
+    store = StreamingStore()
+    monkeypatch.setattr("app.routers.uploads.get_storage", lambda: store)
+    headers = auth_header(client)
+    created = client.post(
+        "/api/v1/uploads",
+        headers=headers,
+        files={"file": ("portrait.png", PNG, "image/png")},
+    )
+    response = client.get(created.json()["url"], headers=headers)
+
+    assert response.status_code == 200
+    assert response.content == PNG
+    assert response.headers["cache-control"] == "private, no-store"

@@ -2,7 +2,7 @@
 
 This plan follows the repository as it exists on `main` at `bde11ac`.
 
-Phase 6 publishing is `MERGED` on `origin/main` at `19dfdd7`. Production hosting is `READY FOR REVIEW` on `feature/production-deployment-readiness` and is not merged.
+Phase 6 publishing is `MERGED` on `origin/main` at `19dfdd7`. Production hosting is `MERGED` on `origin/main` at `66ded41`. Card-free file storage is `READY FOR REVIEW` on `feature/card-free-file-storage` and is not merged.
 
 ## Current repository
 

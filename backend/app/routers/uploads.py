@@ -80,6 +80,7 @@ def download_upload(
         content=store.read(stored_name),
         media_type=row.media_type,
         headers={
+            "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'none'",
             "Content-Disposition": f'{disposition}; filename="{stored_name}"',

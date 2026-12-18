@@ -7,7 +7,7 @@ This is the hosting layout the repository is prepared for. It is not a record of
 | Portfolio site | Vercel Hobby | Next.js app in this repository |
 | API | Render Free web service | `uvicorn app.main:app` from `backend/` |
 | Database | Neon Free PostgreSQL | The database named in `DATABASE_URL` |
-| Files | Cloudflare R2 | Private bucket for images and resumes |
+| Files | Cloudinary Free | Private images and resumes. Cloudflare R2 stays optional |
 | Names | Provider hostnames | No custom domain |
 
 The static site still builds from `src/config/portfolio.json` when `NEXT_PUBLIC_API_URL` is unset. A missing, unpublished, unreachable, or invalid published document falls back to that file.
@@ -25,15 +25,22 @@ The app checks the database at `GET /api/v1/ready` with `SELECT 1`. A failure re
 
 SQLAlchemy uses `pool_pre_ping` and recycles PostgreSQL connections after 300 seconds. That covers a connection Neon closed while the API process was still running.
 
-## 2. Cloudflare R2
+## 2. Cloudinary file storage
 
-1. Create an R2 bucket. Leave the bucket private. Do not enable the public `r2.dev` URL.
-2. Create an API token that can read and write objects in that bucket only.
-3. Keep the access key id, the secret, the account id, and the bucket name for Render.
-4. The API stores each file as `<uuid>.<ext>`. It does not use the original filename and it does not set a public ACL.
-5. A published file that appears in the published portfolio is served with a 120-second presigned download. The browser follows that redirect. Draft files are returned only with the owner's bearer token.
+Cloudinary's free plan does not ask for a credit card. The billing documentation, updated 15 December 2026, says "No credit card required to sign up." The free-plan guide says registration needs an email, Google, or GitHub account and no financial details.
 
-Local development keeps using `UPLOAD_DIR` when the four `R2_` variables are unset.
+1. Create a free Cloudinary account and open the product environment.
+2. Copy the cloud name, API key, and API secret into Render as `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
+3. In Cloudinary, open Settings → Security and turn on **Allow delivery of PDF and ZIP files**. Free accounts block PDF delivery until that option is on. It does not require a paid plan.
+4. Leave the files authenticated. The API uploads with `type=authenticated`, so a Cloudinary URL without a signature does not serve the file.
+
+The API keeps the Cloudinary secret on the server. A browser receives the file from `GET /api/v1/uploads/{stored_name}` only when the caller owns the draft or the published portfolio includes that file. The API downloads the signed Cloudinary URL itself. That signature does not expire, so it is not sent to the browser.
+
+Local development keeps using `UPLOAD_DIR` when neither Cloudinary nor R2 is configured.
+
+### Optional Cloudflare R2
+
+R2 remains available by setting `STORAGE_PROVIDER=r2` and the four `R2_` variables. Creating an R2 bucket asks for a payment card, so it is not the default. A configured R2 bucket stays private, and published downloads still use a 120-second presigned URL. If `STORAGE_PROVIDER` is unset and both Cloudinary and R2 are configured, the API uses R2.
 
 ## 3. Render API
 
@@ -54,7 +61,7 @@ In the Render dashboard, set:
 - `DATABASE_URL` from Neon
 - `JWT_SECRET` to a new value of at least 32 characters. `replace-with-a-long-random-string` is rejected in production
 - `CORS_ORIGINS` to the Vercel origin, for example `https://your-project.vercel.app`, with no path
-- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET`
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`
 - `JWT_EXPIRE_MINUTES` only if you want a lifetime other than 60
 
 Use Python 3.11 or newer. `alembic upgrade head` runs on each start and applies only unapplied migrations.
@@ -76,24 +83,26 @@ Health should return `{"status":"ok"}`. Ready should return the same once Neon a
 4. Set `NEXT_PUBLIC_PORTFOLIO_SLUG` to the slug from registration. The builder shows it after sign-in.
 5. Deploy. Changing those variables requires a new deployment because Next.js inlines them at build time.
 
-Do not add `DATABASE_URL`, `JWT_SECRET`, or any `R2_` variable to Vercel.
+Do not add `DATABASE_URL`, `JWT_SECRET`, `CLOUDINARY_API_SECRET`, or any `R2_` variable to Vercel.
 
 Open `/builder`, register, edit, upload, and publish. Then reload the public page. Unpublishing returns visitors to `portfolio.json` while the API URL and slug remain set.
 
 ## Free-tier limits
 
-- A Render free web service sleeps after a period without requests. The next request wakes it and can take about a minute. Its disk is ephemeral and is wiped on deploy, so production files belong in R2.
+- A Render free web service sleeps after a period without requests. The next request wakes it and can take about a minute. Its disk is ephemeral and is wiped on deploy, so production files belong in Cloudinary.
 - Neon free compute can suspend. The readiness check reports that without printing the connection string. The next successful connection uses a new pooled connection.
-- The R2 bucket stays private. Downloads of published files expire after 120 seconds and are signed again on the next request.
+- Cloudinary Free includes 25 credits on a rolling 30-day window. One credit is 1 GB of storage, or 1 GB of image bandwidth, or 1,000 transformations. Storage is the current total, not a monthly sum. Original portfolio files are delivered without a transformation. Exceeding the allowance produces warnings and can later disable the account. It does not charge a card that was never added.
+- PDF resumes stay blocked on a free Cloudinary account until **Allow delivery of PDF and ZIP files** is enabled.
+- Optional R2 downloads of published files expire after 120 seconds. Cloudinary files are not given that short browser URL. The DevFolio API checks access and then fetches the file.
 - Vercel Hobby builds the Next.js app. Sitemap and robots stay on `portfolio.json` even when the page shows a published document, because those metadata routes cannot block on the API.
 - These hostnames are the public names. A custom domain is later work.
-- Provider quotas change. Read the current free plan on Neon, Render, Cloudflare, and Vercel before relying on a storage or hour number.
+- Provider quotas change. Read the current free plan on Neon, Render, Cloudinary, and Vercel before relying on a storage or hour number.
 
 ## Troubleshooting
 
 | What you see | What to check |
 | --- | --- |
-| Render exits during start | `ENVIRONMENT=production` with the example JWT secret, SQLite, an empty `CORS_ORIGINS`, or a missing R2 variable. The log says `Refusing to start` |
+| Render exits during start | `ENVIRONMENT=production` with the example JWT secret, SQLite, an empty `CORS_ORIGINS`, or neither Cloudinary nor R2 configured. The log says `Refusing to start` |
 | `/api/v1/health` is ok and `/api/v1/ready` is 503 | `DATABASE_URL`, Neon status, and that the host is reachable with SSL |
 | The builder request is blocked in the browser | `CORS_ORIGINS` must be the exact Vercel origin. Restart Render after changing it |
 | The public page shows the sample JSON portfolio | The API is asleep, the slug is unpublished, the slug or API URL is missing, or the published document failed validation. The page falls back on purpose |

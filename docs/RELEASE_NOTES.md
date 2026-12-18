@@ -122,10 +122,10 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - The public page uses that document when the API URL and slug are set
 - A missing, unpublished, unreachable, or invalid document falls back to `portfolio.json`
 
-## Production hosting — READY FOR REVIEW
+## Production hosting — MERGED
 
 - Branch: `feature/production-deployment-readiness`
-- Not merged
+- Merge commit: `66ded41` on `origin/main`
 - Render start command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT` from `backend/`
 - Neon URLs use the psycopg driver, and a remote host requires SSL
 - Production uploads go to a private R2 bucket and are served with short-lived presigned URLs
@@ -133,3 +133,15 @@ A fork can replace `src/config/portfolio.json` and the sample files under `publi
 - `GET /api/v1/ready` checks the database without returning the connection string
 - The static `portfolio.json` site still builds when the API URL is unset
 - No GitHub Release and no claim that a live provider deployment has been verified
+
+## Card-free file storage — READY FOR REVIEW
+
+- Branch: `feature/card-free-file-storage`
+- Implementation commit: `9b8baeb`
+- Not merged
+- Production can store uploads in Cloudinary Free, which does not require a credit card
+- Files are uploaded as authenticated assets. The API secret stays on the server
+- Draft downloads still require the owner. Published downloads require the file to be in the published portfolio
+- Cloudflare R2 remains available with `STORAGE_PROVIDER=r2`
+- Local `UPLOAD_DIR` remains the development store
+- No live Cloudinary account was created for this change

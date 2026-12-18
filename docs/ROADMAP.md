@@ -18,7 +18,8 @@ A phase is `MERGED` only after its commit is on `origin/main`.
 | 4. Quality and polish | `feature/phase-4-quality-polish` | MERGED | Accessibility, SEO, performance, and automated checks pass without new product scope |
 | 5. Open-source release | `feature/phase-5-open-source-release` | MERGED | A new user can fork, replace the sample profile, and deploy from the README |
 | 6. Dynamic portfolio builder | `feature/phase-6-publishing` | MERGED | A signed-in user can publish a complete draft, and an unpublished document falls back to the static JSON portfolio |
-| Production hosting | `feature/production-deployment-readiness` | READY FOR REVIEW | Free-tier Neon, private R2, Render, and Vercel settings match the running code. Not merged |
+| Production hosting | `feature/production-deployment-readiness` | MERGED | Free-tier Neon, Render, and Vercel settings are on `main` at `66ded41`. File storage can use Cloudinary or optional R2 |
+| Card-free file storage | `feature/card-free-file-storage` | READY FOR REVIEW | Production uploads can use Cloudinary without a payment card. Implementation `9b8baeb`. Not merged |
 
 ## Phase 1 — Foundation and UI
 
@@ -136,11 +137,20 @@ The design is `docs/PHASE_6_DESIGN.md`.
 
 ## Production hosting
 
-**Status:** READY FOR REVIEW
+**Status:** MERGED
 **Branch:** `feature/production-deployment-readiness`
+**Commit:** `66ded41` on `origin/main`
+
+Prepared for Vercel Hobby, a Render free web service, and Neon free PostgreSQL. Provider hostnames are the public names. The static JSON portfolio remains the fallback. Setup is `docs/DEPLOYMENT.md`.
+
+## Card-free file storage
+
+**Status:** READY FOR REVIEW
+**Branch:** `feature/card-free-file-storage`
+**Implementation:** `9b8baeb`
 **Not merged.**
 
-Prepared for Vercel Hobby, a Render free web service, Neon free PostgreSQL, and a private Cloudflare R2 bucket. Provider hostnames are the public names. The static JSON portfolio remains the fallback. Setup is `docs/DEPLOYMENT.md`.
+Cloudinary Free stores images and PDF resumes without a payment card. Draft files stay private. Cloudflare R2 remains an optional provider.
 
 **Target shape:**
 

@@ -120,7 +120,7 @@ The static site does not need a database or the API.
 3. Set `NEXT_PUBLIC_SITE_URL` to the public origin, including `https://`, with no path.
 4. Deploy. `npm run build` runs during the deployment.
 
-To add the builder and a published portfolio, deploy the API as well and set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_PORTFOLIO_SLUG`. The free-tier layout is Neon, private Cloudflare R2, Render, and Vercel. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). A missing API still falls back to `portfolio.json`.
+To add the builder and a published portfolio, deploy the API as well and set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_PORTFOLIO_SLUG`. The free-tier layout is Neon, Cloudinary, Render, and Vercel. Cloudflare R2 stays optional. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). A missing API still falls back to `portfolio.json`.
 
 ## Use this repository as a template
 
@@ -154,7 +154,7 @@ The public site does not need an API. Leave `NEXT_PUBLIC_API_URL` unset and the 
 
 The optional FastAPI service is in [`backend/`](backend/README.md). Its design is [`docs/PHASE_6_DESIGN.md`](docs/PHASE_6_DESIGN.md). Start the dev server or build with `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_PORTFOLIO_SLUG` set. `/builder` edits and publishes that owner's draft. If the published document is missing, unpublished, unreachable, or invalid, the public page uses `portfolio.json`.
 
-Hosting steps for Neon, R2, Render, and Vercel are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+Hosting steps for Neon, Cloudinary, Render, and Vercel are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Contributing
 
