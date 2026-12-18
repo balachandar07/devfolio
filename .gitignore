@@ -90,6 +90,14 @@ __pycache__/
 .next
 out
 
+# Playwright
+/playwright-report/
+/playwright-report-fallback/
+/playwright-report-production/
+/test-results/
+/blob-report/
+/AGENTS.md
+
 # Next.js generated types
 next-env.d.ts
 
