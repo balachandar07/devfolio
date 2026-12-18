@@ -2,14 +2,16 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { emptySectionMessage, type PortfolioSource } from "@/lib/portfolio";
 import type { ContentSection, ExperienceItem } from "@/types/portfolio";
 
 type ExperienceProps = {
   section: ContentSection;
   experience: ExperienceItem[];
+  source?: PortfolioSource;
 };
 
-export function Experience({ section, experience }: ExperienceProps) {
+export function Experience({ section, experience, source = "file" }: ExperienceProps) {
   return (
     <Section id={section.id}>
       <Container>
@@ -20,7 +22,7 @@ export function Experience({ section, experience }: ExperienceProps) {
           description={section.description}
         />
         {experience.length === 0 ? (
-          <EmptyState>Add experience in portfolio.json to show it here.</EmptyState>
+          <EmptyState>{emptySectionMessage(source, "experience")}</EmptyState>
         ) : (
           <ol className="mx-auto max-w-3xl space-y-10 border-l border-border pl-6 sm:pl-8">
             {experience.map((item, index) => (

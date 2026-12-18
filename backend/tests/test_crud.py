@@ -100,6 +100,7 @@ def test_owner_can_save_profile_site_and_socials(client: TestClient) -> None:
     )
 
     assert site.status_code == 200
+    assert "sampleNotice" not in site.json()["site"]
     assert site.json()["sectionOrder"][0] == "contact"
     assert site.json()["theme"] == {"defaultMode": "system", "preset": "indigo"}
     assert repeated.status_code == 422

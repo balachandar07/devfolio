@@ -12,12 +12,12 @@ import {
   SocialsEditor,
   UploadEditor,
 } from "@/components/builder/editors";
-import { Field, Notice } from "@/components/builder/fields";
+import { actionLabel, Field, Notice } from "@/components/builder/fields";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { ApiError, apiRequest, readAccessToken, subscribeAccessToken, writeAccessToken } from "@/lib/api-client";
-import { draftToPortfolioInput } from "@/lib/builder-form";
+import { draftToPortfolioInput, emailAddressError, passwordError } from "@/lib/builder-form";
 import type { DraftRecord } from "@/lib/builder-draft";
 import { parsePortfolio } from "@/lib/schema";
 import type { Portfolio } from "@/types/portfolio";
@@ -60,16 +60,24 @@ function Editor({ apiUrl }: { apiUrl: string }) {
 function AccountForm({ apiUrl }: { apiUrl: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordFieldError, setPasswordFieldError] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [pendingLabel, setPendingLabel] = useState("");
 
   async function submit(path: "/api/v1/auth/register" | "/api/v1/auth/login") {
-    setError("");
-    if (password.length < 8) {
-      setError("Use at least 8 characters");
+    const nextEmailError = emailAddressError(email) ?? "";
+    const nextPasswordError = passwordError(password) ?? "";
+    setEmailError(nextEmailError);
+    setPasswordFieldError(nextPasswordError);
+    if (nextEmailError || nextPasswordError) {
+      setError(nextEmailError || nextPasswordError);
       return;
     }
+    setError("");
     setPending(true);
+    setPendingLabel(path === "/api/v1/auth/register" ? "Creating account" : "Signing in");
     try {
       if (path === "/api/v1/auth/register") {
         await apiRequest(apiUrl, path, { method: "POST", body: { email, password } });
@@ -83,26 +91,53 @@ function AccountForm({ apiUrl }: { apiUrl: string }) {
       setError(caught instanceof Error ? caught.message : "The request failed");
     } finally {
       setPending(false);
+      setPendingLabel("");
     }
   }
 
   return (
     <form
       className="grid gap-4 rounded-3xl border border-border bg-card p-5"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void submit("/api/v1/auth/login");
       }}
     >
-      <Field label="Email" value={email} onChange={setEmail} type="email" />
-      <Field label="Password" value={password} onChange={setPassword} type="password" />
+      <Field
+        label="Email"
+        value={email}
+        onChange={setEmail}
+        type="email"
+        autoComplete="email"
+        required
+        error={emailError || undefined}
+      />
+      <Field
+        label="Password"
+        value={password}
+        onChange={setPassword}
+        type="password"
+        autoComplete="current-password"
+        required
+        error={passwordFieldError || undefined}
+      />
       {error ? <Notice tone="error">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
-        <PrimaryButton type="submit" disabled={pending}>
-          Sign in
+        <PrimaryButton
+          type="submit"
+          disabled={pending}
+          aria-busy={pendingLabel === "Signing in" || undefined}
+        >
+          {actionLabel(pending, pendingLabel, "Sign in", "Signing in")}
         </PrimaryButton>
-        <SecondaryButton type="button" disabled={pending} onClick={() => void submit("/api/v1/auth/register")}>
-          Create account
+        <SecondaryButton
+          type="button"
+          disabled={pending}
+          aria-busy={pendingLabel === "Creating account" || undefined}
+          onClick={() => void submit("/api/v1/auth/register")}
+        >
+          {actionLabel(pending, pendingLabel, "Create account", "Creating account")}
         </SecondaryButton>
       </div>
     </form>
@@ -115,6 +150,7 @@ function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
   const [pending, setPending] = useState(false);
+  const [pendingLabel, setPendingLabel] = useState("");
   const [panel, setPanel] = useState<Panel>("Profile");
 
   useEffect(() => {
@@ -157,6 +193,7 @@ function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
 
   async function changePublication(path: "/api/v1/portfolio/publish" | "/api/v1/portfolio/unpublish", success: string) {
     setPending(true);
+    setPendingLabel(path === "/api/v1/portfolio/publish" ? "Publishing" : "Unpublishing");
     setActionError("");
     setNotice("");
     try {
@@ -171,6 +208,7 @@ function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
       setActionError(caught instanceof Error ? caught.message : "The request failed");
     } finally {
       setPending(false);
+      setPendingLabel("");
     }
   }
 
@@ -183,12 +221,22 @@ function DraftEditor({ apiUrl, token }: { apiUrl: string; token: string }) {
             : `Not published. Set NEXT_PUBLIC_PORTFOLIO_SLUG to ${draft.publicSlug} for the public page.`}
         </p>
         <div className="flex flex-wrap gap-2">
-          <PrimaryButton type="button" disabled={pending} onClick={() => void changePublication("/api/v1/portfolio/publish", "Published.")}>
-            Publish
+          <PrimaryButton
+            type="button"
+            disabled={pending}
+            aria-busy={pendingLabel === "Publishing" || undefined}
+            onClick={() => void changePublication("/api/v1/portfolio/publish", "Published.")}
+          >
+            {actionLabel(pending, pendingLabel, "Publish", "Publishing")}
           </PrimaryButton>
           {draft.published ? (
-            <SecondaryButton type="button" disabled={pending} onClick={() => void changePublication("/api/v1/portfolio/unpublish", "Unpublished.")}>
-              Unpublish
+            <SecondaryButton
+              type="button"
+              disabled={pending}
+              aria-busy={pendingLabel === "Unpublishing" || undefined}
+              onClick={() => void changePublication("/api/v1/portfolio/unpublish", "Unpublished.")}
+            >
+              {actionLabel(pending, pendingLabel, "Unpublish", "Unpublishing")}
             </SecondaryButton>
           ) : null}
           <SecondaryButton type="button" onClick={() => writeAccessToken(null)}>
@@ -245,5 +293,5 @@ function PreviewPanel({ draft }: { draft: DraftRecord }) {
   if (!portfolio) {
     return <p className="text-sm text-muted">Save a complete portfolio to preview it.</p>;
   }
-  return <PortfolioView portfolio={portfolio} />;
+  return <PortfolioView portfolio={portfolio} source="api" />;
 }

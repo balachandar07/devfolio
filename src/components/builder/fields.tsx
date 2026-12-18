@@ -6,6 +6,10 @@ import { cn } from "@/lib/utils";
 const controlClass =
   "min-h-11 w-full rounded-2xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
+export function actionLabel(pending: boolean, pendingLabel: string, idle: string, active: string): string {
+  return pending && pendingLabel === active ? active : idle;
+}
+
 export function Field({
   label,
   value,
@@ -14,6 +18,9 @@ export function Field({
   type = "text",
   placeholder,
   className,
+  required = false,
+  error,
+  autoComplete = "off",
 }: {
   label: string;
   value: string;
@@ -22,21 +29,38 @@ export function Field({
   type?: "text" | "email" | "password" | "url";
   placeholder?: string;
   className?: string;
+  required?: boolean;
+  error?: string;
+  autoComplete?: string;
 }) {
   const id = useId();
+  const errorId = `${id}-error`;
   const shared = {
     id,
     value,
     placeholder,
-    className: cn(controlClass, multiline && "min-h-28", className),
+    "aria-required": required || undefined,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? errorId : undefined,
+    className: cn(controlClass, error && "border-red-700 dark:border-red-300", multiline && "min-h-28", className),
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   };
 
   return (
-    <label htmlFor={id} className="grid gap-1.5 text-sm font-medium">
-      {label}
-      {multiline ? <textarea {...shared} /> : <input {...shared} type={type} autoComplete="off" />}
-    </label>
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+        {required ? (
+          <span aria-hidden="true"> *</span>
+        ) : null}
+      </label>
+      {multiline ? <textarea {...shared} /> : <input {...shared} type={type} autoComplete={autoComplete} />}
+      {error ? (
+        <p id={errorId} className="text-sm text-red-700 dark:text-red-300">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

@@ -252,6 +252,8 @@ describe("core components", () => {
     render(<Projects section={projectsSection} projects={[]} />);
 
     expect(screen.getByText("Add projects in portfolio.json to show them here.")).toBeInTheDocument();
+    render(<Projects section={projectsSection} projects={[]} source="api" />);
+    expect(screen.getByText("Add projects in the builder to show them here.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Live site" })).not.toBeInTheDocument();
   });
 

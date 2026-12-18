@@ -5,16 +5,30 @@ import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { ApiError, apiRequest } from "@/lib/api-client";
 import {
+  additionalLinksError,
+  assetPathError,
+  copyrightYearError,
+  emailAddressError,
+  firstError,
   formatAdditional,
+  httpUrlError,
   isSectionOrder,
   joinList,
+  listError,
+  localeError,
+  optionalHttpUrlError,
   parseAdditional,
   projectPayload,
+  requiredTextError,
   splitList,
+  uploadSizeError,
+  withoutBlankSampleNotice,
 } from "@/lib/builder-form";
 import { blankSections, type DraftRecord } from "@/lib/builder-draft";
 import { skillIconNames, themeModes, type PortfolioSections, type ThemeMode } from "@/types/portfolio";
-import { CheckField, Field, Notice, SelectField } from "@/components/builder/fields";
+import { actionLabel, CheckField, Field, Notice, SelectField } from "@/components/builder/fields";
+
+type FieldErrors = Record<string, string | undefined>;
 
 type Session = {
   apiUrl: string;
@@ -33,9 +47,18 @@ function useSave(session: Session) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [pendingLabel, setPendingLabel] = useState("");
 
-  async function run(action: () => Promise<void>, success: string) {
+  function fail(text: string) {
+    setPending(false);
+    setPendingLabel("");
+    setMessage("");
+    setError(text);
+  }
+
+  async function run(action: () => Promise<void>, success: string, label: string) {
     setPending(true);
+    setPendingLabel(label);
     setError("");
     setMessage("");
     try {
@@ -49,10 +72,25 @@ function useSave(session: Session) {
       setError(caught instanceof Error ? caught.message : "The request failed");
     } finally {
       setPending(false);
+      setPendingLabel("");
     }
   }
 
-  return { message, error, pending, run };
+  return { message, error, pending, pendingLabel, run, fail };
+}
+
+function rejectFields(
+  errors: FieldErrors,
+  setErrors: (errors: FieldErrors) => void,
+  save: { fail: (message: string) => void },
+): boolean {
+  setErrors(errors);
+  const message = firstError(errors);
+  if (!message) {
+    return false;
+  }
+  save.fail(message);
+  return true;
 }
 
 function Feedback({ message, error }: { message: string; error: string }) {
@@ -80,13 +118,37 @@ export function ProfileEditor(session: Session) {
   const [resumeUrl, setResumeUrl] = useState(profile?.resumeUrl ?? "");
   const [resumeLabel, setResumeLabel] = useState(profile?.resumeLabel ?? "");
   const [projectsLabel, setProjectsLabel] = useState(profile?.projectsLabel ?? "");
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
 
   return (
     <form
       className="grid gap-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          rejectFields(
+            {
+              name: requiredTextError(name),
+              designation: requiredTextError(designation),
+              location: requiredTextError(location),
+              projectsLabel: requiredTextError(projectsLabel),
+              introduction: requiredTextError(introduction),
+              about: listError(about, "Enter a value"),
+              availabilityLabel: requiredTextError(availabilityLabel),
+              unavailableLabel: requiredTextError(unavailableLabel),
+              image: assetPathError(image),
+              imageAlt: requiredTextError(imageAlt),
+              resumeUrl: assetPathError(resumeUrl),
+              resumeLabel: requiredTextError(resumeLabel),
+            },
+            setErrors,
+            save,
+          )
+        ) {
+          return;
+        }
         void save.run(async () => {
           await apiRequest(session.apiUrl, "/api/v1/portfolio/profile", {
             method: "PUT",
@@ -108,29 +170,29 @@ export function ProfileEditor(session: Session) {
             },
           });
           await reload(session);
-        }, "Profile saved.");
+        }, "Profile saved.", "Saving profile");
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" value={name} onChange={setName} />
-        <Field label="Designation" value={designation} onChange={setDesignation} />
-        <Field label="Location" value={location} onChange={setLocation} />
-        <Field label="Projects link label" value={projectsLabel} onChange={setProjectsLabel} />
+        <Field label="Name" value={name} onChange={setName} required error={errors.name} />
+        <Field label="Designation" value={designation} onChange={setDesignation} required error={errors.designation} />
+        <Field label="Location" value={location} onChange={setLocation} required error={errors.location} />
+        <Field label="Projects link label" value={projectsLabel} onChange={setProjectsLabel} required error={errors.projectsLabel} />
       </div>
-      <Field label="Introduction" value={introduction} onChange={setIntroduction} multiline />
-      <Field label="About paragraphs" value={about} onChange={setAbout} multiline placeholder="One paragraph on each line" />
+      <Field label="Introduction" value={introduction} onChange={setIntroduction} multiline required error={errors.introduction} />
+      <Field label="About paragraphs" value={about} onChange={setAbout} multiline required error={errors.about} placeholder="One paragraph on each line" />
       <CheckField label="Available for opportunities" checked={available} onChange={setAvailable} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Available label" value={availabilityLabel} onChange={setAvailabilityLabel} />
-        <Field label="Unavailable label" value={unavailableLabel} onChange={setUnavailableLabel} />
-        <Field label="Portrait path or URL" value={image} onChange={setImage} />
-        <Field label="Portrait description" value={imageAlt} onChange={setImageAlt} />
-        <Field label="Resume path or URL" value={resumeUrl} onChange={setResumeUrl} />
-        <Field label="Resume label" value={resumeLabel} onChange={setResumeLabel} />
+        <Field label="Available label" value={availabilityLabel} onChange={setAvailabilityLabel} required error={errors.availabilityLabel} />
+        <Field label="Unavailable label" value={unavailableLabel} onChange={setUnavailableLabel} required error={errors.unavailableLabel} />
+        <Field label="Portrait path or URL" value={image} onChange={setImage} required error={errors.image} />
+        <Field label="Portrait description" value={imageAlt} onChange={setImageAlt} required error={errors.imageAlt} />
+        <Field label="Resume path or URL" value={resumeUrl} onChange={setResumeUrl} required error={errors.resumeUrl} />
+        <Field label="Resume label" value={resumeLabel} onChange={setResumeLabel} required error={errors.resumeLabel} />
       </div>
       <Feedback message={save.message} error={save.error} />
-      <PrimaryButton type="submit" disabled={save.pending}>
-        Save profile
+      <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pending || undefined}>
+        {actionLabel(save.pending, save.pendingLabel, "Save profile", "Saving profile")}
       </PrimaryButton>
     </form>
   );
@@ -150,18 +212,45 @@ export function SiteEditor(session: Session) {
   const [defaultMode, setDefaultMode] = useState<ThemeMode>(session.draft.theme?.defaultMode ?? "system");
   const [sectionOrder, setSectionOrder] = useState(joinList(session.draft.sectionOrder ?? [...blankOrder()]));
   const [sections, setSections] = useState<PortfolioSections>(session.draft.sections ?? blankSections());
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
+  const sectionIds = ["about", "skills", "projects", "experience", "education", "contact"] as const;
 
   return (
     <form
       className="grid gap-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         const order = splitList(sectionOrder);
-        if (!isSectionOrder(order)) {
-          void save.run(async () => {
-            throw new Error("List each section exactly once");
-          }, "");
+        const sectionErrors: FieldErrors = {
+          homeLabel: requiredTextError(sections.home.label),
+        };
+        for (const id of sectionIds) {
+          const section = sections[id];
+          sectionErrors[`${id}Label`] = requiredTextError(section.label);
+          sectionErrors[`${id}Eyebrow`] = requiredTextError(section.eyebrow);
+          sectionErrors[`${id}Title`] = requiredTextError(section.title);
+          sectionErrors[`${id}Description`] = requiredTextError(section.description);
+        }
+        if (
+          rejectFields(
+            {
+              brand: requiredTextError(brand),
+              title: requiredTextError(title),
+              url: httpUrlError(url),
+              locale: localeError(locale),
+              copyrightYear: copyrightYearError(copyrightYear),
+              logo: assetPathError(logo),
+              description: requiredTextError(description),
+              keywords: listError(keywords, "Add at least one keyword"),
+              sectionOrder: isSectionOrder(order) ? undefined : "List each section exactly once",
+              ...sectionErrors,
+            },
+            setErrors,
+            save,
+          )
+        ) {
           return;
         }
         void save.run(async () => {
@@ -169,7 +258,7 @@ export function SiteEditor(session: Session) {
             method: "PUT",
             token: session.token,
             body: {
-              site: {
+              site: withoutBlankSampleNotice({
                 brand,
                 title,
                 description,
@@ -178,27 +267,27 @@ export function SiteEditor(session: Session) {
                 keywords: splitList(keywords),
                 copyrightYear,
                 logo,
-                sampleNotice: sampleNotice.trim() ? sampleNotice.trim() : null,
-              },
+                sampleNotice,
+              }),
               theme: { defaultMode, preset: "indigo" },
               sectionOrder: order,
               sections,
             },
           });
           await reload(session);
-        }, "Site saved.");
+        }, "Site saved.", "Saving site");
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Brand" value={brand} onChange={setBrand} />
-        <Field label="Title" value={title} onChange={setTitle} />
-        <Field label="Site URL" value={url} onChange={setUrl} />
-        <Field label="Locale" value={locale} onChange={setLocale} placeholder="en" />
-        <Field label="Copyright year" value={copyrightYear} onChange={setCopyrightYear} placeholder="2026" />
-        <Field label="Logo path or URL" value={logo} onChange={setLogo} />
+        <Field label="Brand" value={brand} onChange={setBrand} required error={errors.brand} />
+        <Field label="Title" value={title} onChange={setTitle} required error={errors.title} />
+        <Field label="Site URL" value={url} onChange={setUrl} required error={errors.url} />
+        <Field label="Locale" value={locale} onChange={setLocale} placeholder="en" required error={errors.locale} />
+        <Field label="Copyright year" value={copyrightYear} onChange={setCopyrightYear} placeholder="2026" required error={errors.copyrightYear} />
+        <Field label="Logo path or URL" value={logo} onChange={setLogo} required error={errors.logo} />
       </div>
-      <Field label="Description" value={description} onChange={setDescription} multiline />
-      <Field label="Keywords" value={keywords} onChange={setKeywords} multiline placeholder="One keyword on each line" />
+      <Field label="Description" value={description} onChange={setDescription} multiline required error={errors.description} />
+      <Field label="Keywords" value={keywords} onChange={setKeywords} multiline required error={errors.keywords} placeholder="One keyword on each line" />
       <Field label="Sample notice" value={sampleNotice} onChange={setSampleNotice} placeholder="Optional" />
       <SelectField label="Default theme" value={defaultMode} onChange={(value) => setDefaultMode(value as ThemeMode)}>
         {themeModes.map((mode) => (
@@ -212,6 +301,8 @@ export function SiteEditor(session: Session) {
         value={sectionOrder}
         onChange={setSectionOrder}
         multiline
+        required
+        error={errors.sectionOrder}
         placeholder={"home\nabout\nskills\nprojects\nexperience\neducation\ncontact"}
       />
       {sections.home ? (
@@ -221,6 +312,8 @@ export function SiteEditor(session: Session) {
             label="Label"
             value={sections.home.label}
             onChange={(label) => setSections({ ...sections, home: { ...sections.home, label } })}
+            required
+            error={errors.homeLabel}
           />
           <CheckField
             label="Shown"
@@ -229,7 +322,7 @@ export function SiteEditor(session: Session) {
           />
         </fieldset>
       ) : null}
-      {(["about", "skills", "projects", "experience", "education", "contact"] as const).map((id) => {
+      {sectionIds.map((id) => {
         const section = sections[id];
         return (
           <fieldset key={id} className="grid gap-3 rounded-3xl border border-border p-4">
@@ -239,16 +332,22 @@ export function SiteEditor(session: Session) {
                 label="Label"
                 value={section.label}
                 onChange={(label) => setSections({ ...sections, [id]: { ...section, label } })}
+                required
+                error={errors[`${id}Label`]}
               />
               <Field
                 label="Eyebrow"
                 value={section.eyebrow}
                 onChange={(eyebrow) => setSections({ ...sections, [id]: { ...section, eyebrow } })}
+                required
+                error={errors[`${id}Eyebrow`]}
               />
               <Field
                 label="Title"
                 value={section.title}
                 onChange={(titleText) => setSections({ ...sections, [id]: { ...section, title: titleText } })}
+                required
+                error={errors[`${id}Title`]}
               />
             </div>
             <Field
@@ -256,6 +355,8 @@ export function SiteEditor(session: Session) {
               value={section.description}
               onChange={(text) => setSections({ ...sections, [id]: { ...section, description: text } })}
               multiline
+              required
+              error={errors[`${id}Description`]}
             />
             <CheckField
               label="Shown"
@@ -266,8 +367,8 @@ export function SiteEditor(session: Session) {
         );
       })}
       <Feedback message={save.message} error={save.error} />
-      <PrimaryButton type="submit" disabled={save.pending}>
-        Save site
+      <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pending || undefined}>
+        {actionLabel(save.pending, save.pendingLabel, "Save site", "Saving site")}
       </PrimaryButton>
     </form>
   );
@@ -283,13 +384,29 @@ export function SocialsEditor(session: Session) {
   const [linkedin, setLinkedin] = useState(socials?.linkedin ?? "");
   const [email, setEmail] = useState(socials?.email ?? "");
   const [additional, setAdditional] = useState(formatAdditional(socials?.additional));
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
 
   return (
     <form
       className="grid gap-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          rejectFields(
+            {
+              github: httpUrlError(github),
+              linkedin: httpUrlError(linkedin),
+              email: emailAddressError(email),
+              additional: additionalLinksError(additional),
+            },
+            setErrors,
+            save,
+          )
+        ) {
+          return;
+        }
         void save.run(async () => {
           await apiRequest(session.apiUrl, "/api/v1/portfolio/socials", {
             method: "PUT",
@@ -297,22 +414,23 @@ export function SocialsEditor(session: Session) {
             body: { github, linkedin, email, additional: parseAdditional(additional) },
           });
           await reload(session);
-        }, "Social links saved.");
+        }, "Social links saved.", "Saving social links");
       }}
     >
-      <Field label="GitHub URL" value={github} onChange={setGithub} />
-      <Field label="LinkedIn URL" value={linkedin} onChange={setLinkedin} />
-      <Field label="Email" value={email} onChange={setEmail} type="email" />
+      <Field label="GitHub URL" value={github} onChange={setGithub} required error={errors.github} />
+      <Field label="LinkedIn URL" value={linkedin} onChange={setLinkedin} required error={errors.linkedin} />
+      <Field label="Email" value={email} onChange={setEmail} type="email" autoComplete="email" required error={errors.email} />
       <Field
         label="Additional links"
         value={additional}
         onChange={setAdditional}
         multiline
+        error={errors.additional}
         placeholder="Website | https://example.org"
       />
       <Feedback message={save.message} error={save.error} />
-      <PrimaryButton type="submit" disabled={save.pending}>
-        Save social links
+      <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pending || undefined}>
+        {actionLabel(save.pending, save.pendingLabel, "Save social links", "Saving social links")}
       </PrimaryButton>
     </form>
   );
@@ -339,13 +457,29 @@ function SkillForm({
   const [name, setName] = useState(skill?.name ?? "");
   const [icon, setIcon] = useState(skill?.icon ?? "code");
   const [items, setItems] = useState(joinList(skill?.items));
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
+  const saveLabel = skill ? "Save skill" : "Add skill";
+  const savingLabel = skill ? "Saving skill" : "Adding skill";
 
   return (
     <form
       className="grid gap-4 rounded-3xl border border-border p-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          rejectFields(
+            {
+              name: requiredTextError(name),
+              items: listError(items, "Add at least one skill"),
+            },
+            setErrors,
+            save,
+          )
+        ) {
+          return;
+        }
         void save.run(async () => {
           await apiRequest(session.apiUrl, skill ? `/api/v1/portfolio/skills/${skill.id}` : "/api/v1/portfolio/skills", {
             method: skill ? "PUT" : "POST",
@@ -358,11 +492,11 @@ function SkillForm({
             setIcon("code");
             setItems("");
           }
-        }, skill ? "Skill saved." : "Skill added.");
+        }, skill ? "Skill saved." : "Skill added.", savingLabel);
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Skill group" value={name} onChange={setName} />
+        <Field label="Skill group" value={name} onChange={setName} required error={errors.name} />
         <SelectField label="Icon" value={icon} onChange={(value) => setIcon(value as typeof icon)}>
           {skillIconNames.map((nameOption) => (
             <option key={nameOption} value={nameOption}>
@@ -371,16 +505,17 @@ function SkillForm({
           ))}
         </SelectField>
       </div>
-      <Field label="Items" value={items} onChange={setItems} multiline placeholder="One item on each line" />
+      <Field label="Items" value={items} onChange={setItems} multiline required error={errors.items} placeholder="One item on each line" />
       <Feedback message={save.message} error={save.error} />
       <div className="flex flex-wrap gap-2">
-        <PrimaryButton type="submit" disabled={save.pending}>
-          {skill ? "Save skill" : "Add skill"}
+        <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pendingLabel === savingLabel || undefined}>
+          {actionLabel(save.pending, save.pendingLabel, saveLabel, savingLabel)}
         </PrimaryButton>
         {skill ? (
           <SecondaryButton
             type="button"
             disabled={save.pending}
+            aria-busy={save.pendingLabel === "Deleting skill" || undefined}
             onClick={() => {
               void save.run(async () => {
                 await apiRequest(session.apiUrl, `/api/v1/portfolio/skills/${skill.id}`, {
@@ -388,10 +523,10 @@ function SkillForm({
                   token: session.token,
                 });
                 await reload(session);
-              }, "Skill deleted.");
+              }, "Skill deleted.", "Deleting skill");
             }}
           >
-            Delete skill
+            {actionLabel(save.pending, save.pendingLabel, "Delete skill", "Deleting skill")}
           </SecondaryButton>
         ) : null}
       </div>
@@ -424,13 +559,34 @@ function ProjectForm({
   const [imageAlt, setImageAlt] = useState(project?.imageAlt ?? "");
   const [liveUrl, setLiveUrl] = useState(project?.liveUrl ?? "");
   const [repositoryUrl, setRepositoryUrl] = useState(project?.repositoryUrl ?? "");
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
+  const saveLabel = project ? "Save project" : "Add project";
+  const savingLabel = project ? "Saving project" : "Adding project";
 
   return (
     <form
       className="grid gap-4 rounded-3xl border border-border p-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          rejectFields(
+            {
+              name: requiredTextError(name),
+              summary: requiredTextError(summary),
+              technologies: listError(technologies, "Add at least one technology"),
+              image: assetPathError(image),
+              imageAlt: requiredTextError(imageAlt),
+              liveUrl: optionalHttpUrlError(liveUrl),
+              repositoryUrl: optionalHttpUrlError(repositoryUrl),
+            },
+            setErrors,
+            save,
+          )
+        ) {
+          return;
+        }
         void save.run(async () => {
           await apiRequest(
             session.apiUrl,
@@ -451,27 +607,28 @@ function ProjectForm({
             setLiveUrl("");
             setRepositoryUrl("");
           }
-        }, project ? "Project saved." : "Project added.");
+        }, project ? "Project saved." : "Project added.", savingLabel);
       }}
     >
-      <Field label="Project name" value={name} onChange={setName} />
-      <Field label="Summary" value={summary} onChange={setSummary} multiline />
-      <Field label="Technologies" value={technologies} onChange={setTechnologies} multiline placeholder="One technology on each line" />
+      <Field label="Project name" value={name} onChange={setName} required error={errors.name} />
+      <Field label="Summary" value={summary} onChange={setSummary} multiline required error={errors.summary} />
+      <Field label="Technologies" value={technologies} onChange={setTechnologies} multiline required error={errors.technologies} placeholder="One technology on each line" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Image path or URL" value={image} onChange={setImage} />
-        <Field label="Image description" value={imageAlt} onChange={setImageAlt} />
-        <Field label="Live URL" value={liveUrl} onChange={setLiveUrl} placeholder="Leave blank if there is no live site" />
-        <Field label="Repository URL" value={repositoryUrl} onChange={setRepositoryUrl} placeholder="Leave blank if there is no repository" />
+        <Field label="Image path or URL" value={image} onChange={setImage} required error={errors.image} />
+        <Field label="Image description" value={imageAlt} onChange={setImageAlt} required error={errors.imageAlt} />
+        <Field label="Live URL" value={liveUrl} onChange={setLiveUrl} error={errors.liveUrl} placeholder="Leave blank if there is no live site" />
+        <Field label="Repository URL" value={repositoryUrl} onChange={setRepositoryUrl} error={errors.repositoryUrl} placeholder="Leave blank if there is no repository" />
       </div>
       <Feedback message={save.message} error={save.error} />
       <div className="flex flex-wrap gap-2">
-        <PrimaryButton type="submit" disabled={save.pending}>
-          {project ? "Save project" : "Add project"}
+        <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pendingLabel === savingLabel || undefined}>
+          {actionLabel(save.pending, save.pendingLabel, saveLabel, savingLabel)}
         </PrimaryButton>
         {project ? (
           <SecondaryButton
             type="button"
             disabled={save.pending}
+            aria-busy={save.pendingLabel === "Deleting project" || undefined}
             onClick={() => {
               void save.run(async () => {
                 await apiRequest(session.apiUrl, `/api/v1/portfolio/projects/${project.id}`, {
@@ -479,10 +636,10 @@ function ProjectForm({
                   token: session.token,
                 });
                 await reload(session);
-              }, "Project deleted.");
+              }, "Project deleted.", "Deleting project");
             }}
           >
-            Delete project
+            {actionLabel(save.pending, save.pendingLabel, "Delete project", "Deleting project")}
           </SecondaryButton>
         ) : null}
       </div>
@@ -515,13 +672,33 @@ function ExperienceForm({
   const [end, setEnd] = useState(item?.end ?? "");
   const [summary, setSummary] = useState(item?.summary ?? "");
   const [highlights, setHighlights] = useState(joinList(item?.highlights));
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
+  const saveLabel = item ? "Save experience" : "Add experience";
+  const savingLabel = item ? "Saving experience" : "Adding experience";
 
   return (
     <form
       className="grid gap-4 rounded-3xl border border-border p-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          rejectFields(
+            {
+              role: requiredTextError(role),
+              organization: requiredTextError(organization),
+              location: requiredTextError(location),
+              start: requiredTextError(start),
+              end: requiredTextError(end),
+              summary: requiredTextError(summary),
+            },
+            setErrors,
+            save,
+          )
+        ) {
+          return;
+        }
         void save.run(async () => {
           await apiRequest(
             session.apiUrl,
@@ -550,27 +727,28 @@ function ExperienceForm({
             setSummary("");
             setHighlights("");
           }
-        }, item ? "Experience saved." : "Experience added.");
+        }, item ? "Experience saved." : "Experience added.", savingLabel);
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Role" value={role} onChange={setRole} />
-        <Field label="Organization" value={organization} onChange={setOrganization} />
-        <Field label="Location" value={location} onChange={setLocation} />
-        <Field label="Start" value={start} onChange={setStart} />
-        <Field label="End" value={end} onChange={setEnd} />
+        <Field label="Role" value={role} onChange={setRole} required error={errors.role} />
+        <Field label="Organization" value={organization} onChange={setOrganization} required error={errors.organization} />
+        <Field label="Location" value={location} onChange={setLocation} required error={errors.location} />
+        <Field label="Start" value={start} onChange={setStart} required error={errors.start} />
+        <Field label="End" value={end} onChange={setEnd} required error={errors.end} />
       </div>
-      <Field label="Summary" value={summary} onChange={setSummary} multiline />
+      <Field label="Summary" value={summary} onChange={setSummary} multiline required error={errors.summary} />
       <Field label="Highlights" value={highlights} onChange={setHighlights} multiline placeholder="One highlight on each line. Leave blank if none are listed." />
       <Feedback message={save.message} error={save.error} />
       <div className="flex flex-wrap gap-2">
-        <PrimaryButton type="submit" disabled={save.pending}>
-          {item ? "Save experience" : "Add experience"}
+        <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pendingLabel === savingLabel || undefined}>
+          {actionLabel(save.pending, save.pendingLabel, saveLabel, savingLabel)}
         </PrimaryButton>
         {item ? (
           <SecondaryButton
             type="button"
             disabled={save.pending}
+            aria-busy={save.pendingLabel === "Deleting experience" || undefined}
             onClick={() => {
               void save.run(async () => {
                 await apiRequest(session.apiUrl, `/api/v1/portfolio/experience/${item.id}`, {
@@ -578,10 +756,10 @@ function ExperienceForm({
                   token: session.token,
                 });
                 await reload(session);
-              }, "Experience deleted.");
+              }, "Experience deleted.", "Deleting experience");
             }}
           >
-            Delete experience
+            {actionLabel(save.pending, save.pendingLabel, "Delete experience", "Deleting experience")}
           </SecondaryButton>
         ) : null}
       </div>
@@ -613,13 +791,33 @@ function EducationForm({
   const [start, setStart] = useState(item?.start ?? "");
   const [end, setEnd] = useState(item?.end ?? "");
   const [summary, setSummary] = useState(item?.summary ?? "");
+  const [errors, setErrors] = useState<FieldErrors>({});
   const save = useSave(session);
+  const saveLabel = item ? "Save education" : "Add education";
+  const savingLabel = item ? "Saving education" : "Adding education";
 
   return (
     <form
       className="grid gap-4 rounded-3xl border border-border p-4"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          rejectFields(
+            {
+              credential: requiredTextError(credential),
+              organization: requiredTextError(organization),
+              location: requiredTextError(location),
+              start: requiredTextError(start),
+              end: requiredTextError(end),
+              summary: requiredTextError(summary),
+            },
+            setErrors,
+            save,
+          )
+        ) {
+          return;
+        }
         void save.run(async () => {
           await apiRequest(
             session.apiUrl,
@@ -639,26 +837,27 @@ function EducationForm({
             setEnd("");
             setSummary("");
           }
-        }, item ? "Education saved." : "Education added.");
+        }, item ? "Education saved." : "Education added.", savingLabel);
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Credential" value={credential} onChange={setCredential} />
-        <Field label="Organization" value={organization} onChange={setOrganization} />
-        <Field label="Location" value={location} onChange={setLocation} />
-        <Field label="Start" value={start} onChange={setStart} placeholder="Not listed" />
-        <Field label="End" value={end} onChange={setEnd} placeholder="Not listed" />
+        <Field label="Credential" value={credential} onChange={setCredential} required error={errors.credential} />
+        <Field label="Organization" value={organization} onChange={setOrganization} required error={errors.organization} />
+        <Field label="Location" value={location} onChange={setLocation} required error={errors.location} />
+        <Field label="Start" value={start} onChange={setStart} required error={errors.start} placeholder="Not listed" />
+        <Field label="End" value={end} onChange={setEnd} required error={errors.end} placeholder="Not listed" />
       </div>
-      <Field label="Summary" value={summary} onChange={setSummary} multiline />
+      <Field label="Summary" value={summary} onChange={setSummary} multiline required error={errors.summary} />
       <Feedback message={save.message} error={save.error} />
       <div className="flex flex-wrap gap-2">
-        <PrimaryButton type="submit" disabled={save.pending}>
-          {item ? "Save education" : "Add education"}
+        <PrimaryButton type="submit" disabled={save.pending} aria-busy={save.pendingLabel === savingLabel || undefined}>
+          {actionLabel(save.pending, save.pendingLabel, saveLabel, savingLabel)}
         </PrimaryButton>
         {item ? (
           <SecondaryButton
             type="button"
             disabled={save.pending}
+            aria-busy={save.pendingLabel === "Deleting education" || undefined}
             onClick={() => {
               void save.run(async () => {
                 await apiRequest(session.apiUrl, `/api/v1/portfolio/education/${item.id}`, {
@@ -666,10 +865,10 @@ function EducationForm({
                   token: session.token,
                 });
                 await reload(session);
-              }, "Education deleted.");
+              }, "Education deleted.", "Deleting education");
             }}
           >
-            Delete education
+            {actionLabel(save.pending, save.pendingLabel, "Delete education", "Deleting education")}
           </SecondaryButton>
         ) : null}
       </div>
@@ -691,6 +890,12 @@ export function UploadEditor({ apiUrl, token, onUnauthorized }: Pick<Session, "a
         event.preventDefault();
         if (!file) {
           setError("Choose a JPEG, PNG, WebP, or PDF file");
+          setMessage("");
+          return;
+        }
+        const sizeError = uploadSizeError(file);
+        if (sizeError) {
+          setError(sizeError);
           setMessage("");
           return;
         }
@@ -726,8 +931,8 @@ export function UploadEditor({ apiUrl, token, onUnauthorized }: Pick<Session, "a
       <p className="text-sm text-muted">JPEG, PNG, and WebP up to 2 MB. PDF resumes up to 5 MB. SVG files are not accepted.</p>
       {url ? <Field label="Uploaded file URL" value={url} onChange={setUrl} /> : null}
       <Feedback message={message} error={error} />
-      <PrimaryButton type="submit" disabled={pending}>
-        Upload file
+      <PrimaryButton type="submit" disabled={pending} aria-busy={pending || undefined}>
+        {pending ? "Uploading" : "Upload file"}
       </PrimaryButton>
     </form>
   );

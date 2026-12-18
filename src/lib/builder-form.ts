@@ -66,7 +66,7 @@ function withoutId<T extends { id: string }>(item: T): Omit<T, "id"> {
 
 export function draftToPortfolioInput(draft: DraftRecord): unknown {
   return {
-    site: draft.site ?? undefined,
+    site: draft.site ? withoutBlankSampleNotice(draft.site) : undefined,
     profile: draft.profile ?? undefined,
     socials: draft.socials ?? undefined,
     theme: draft.theme ?? undefined,
@@ -86,6 +86,117 @@ export function draftToPortfolioInput(draft: DraftRecord): unknown {
     experience: draft.experience.map(withoutId),
     education: draft.education.map(withoutId),
   };
+}
+
+export function requiredTextError(value: string): string | undefined {
+  return value.trim() ? undefined : "Enter a value";
+}
+
+export function httpUrlError(value: string): string | undefined {
+  const missing = requiredTextError(value);
+  if (missing) {
+    return missing;
+  }
+  return isHttpUrl(value.trim()) ? undefined : "Enter an http or https URL";
+}
+
+export function optionalHttpUrlError(value: string): string | undefined {
+  return value.trim() ? httpUrlError(value) : undefined;
+}
+
+export function assetPathError(value: string): string | undefined {
+  const missing = requiredTextError(value);
+  if (missing) {
+    return missing;
+  }
+  const trimmed = value.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes("..")) {
+    return undefined;
+  }
+  return isHttpUrl(trimmed) ? undefined : "Use a root-relative path or an http or https URL";
+}
+
+export function emailAddressError(value: string): string | undefined {
+  const missing = requiredTextError(value);
+  if (missing) {
+    return missing;
+  }
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? undefined : "Enter an email address";
+}
+
+export function passwordError(value: string): string | undefined {
+  return value.length >= 8 ? undefined : "Use at least 8 characters";
+}
+
+export function localeError(value: string): string | undefined {
+  const missing = requiredTextError(value);
+  if (missing) {
+    return missing;
+  }
+  return /^[a-z]{2}(?:-[A-Z]{2})?$/.test(value.trim()) ? undefined : "Use a locale such as en or en-US";
+}
+
+export function copyrightYearError(value: string): string | undefined {
+  const missing = requiredTextError(value);
+  if (missing) {
+    return missing;
+  }
+  return /^\d{4}$/.test(value.trim()) ? undefined : "Enter a four-digit year";
+}
+
+export function listError(value: string, message: string): string | undefined {
+  return splitList(value).length > 0 ? undefined : message;
+}
+
+export function additionalLinksError(value: string): string | undefined {
+  for (const link of parseAdditional(value)) {
+    if (!link.label.trim() || !link.href.trim()) {
+      return "Enter a label and an http or https URL";
+    }
+    if (!isHttpUrl(link.href)) {
+      return "Enter an http or https URL";
+    }
+  }
+  return undefined;
+}
+
+const IMAGE_BYTE_LIMIT = 2 * 1024 * 1024;
+const RESUME_BYTE_LIMIT = 5 * 1024 * 1024;
+
+export function uploadSizeError(file: { name: string; type: string; size: number }): string | undefined {
+  const pdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  if (pdf) {
+    return file.size > RESUME_BYTE_LIMIT ? "Resume files must be 5 MB or smaller" : undefined;
+  }
+  return file.size > IMAGE_BYTE_LIMIT ? "Image files must be 2 MB or smaller" : undefined;
+}
+
+export function firstError(errors: Record<string, string | undefined>): string {
+  for (const message of Object.values(errors)) {
+    if (message) {
+      return message;
+    }
+  }
+  return "";
+}
+
+export function withoutBlankSampleNotice<T extends { sampleNotice?: string | null }>(
+  site: T,
+): Omit<T, "sampleNotice"> & { sampleNotice?: string } {
+  const { sampleNotice, ...rest } = site;
+  if (typeof sampleNotice === "string" && sampleNotice.trim()) {
+    return { ...rest, sampleNotice: sampleNotice.trim() };
+  }
+  return rest;
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export function errorMessage(body: unknown, fallback: string): string {

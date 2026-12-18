@@ -89,7 +89,7 @@ def update_site(
     portfolio: Annotated[Portfolio, Depends(get_owned_portfolio)],
     session: Annotated[Session, Depends(get_session)],
 ) -> dict[str, object]:
-    portfolio.site = body.site.model_dump()
+    portfolio.site = body.site.model_dump(exclude_none=True)
     portfolio.theme = body.theme.model_dump()
     portfolio.section_order = body.sectionOrder
     portfolio.sections = body.sections.model_dump()

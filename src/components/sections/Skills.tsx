@@ -4,6 +4,7 @@ import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/layout/Section";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { emptySectionMessage, type PortfolioSource } from "@/lib/portfolio";
 import type { ContentSection, SkillGroup, SkillIconName } from "@/types/portfolio";
 
 const skillIcons: Record<SkillIconName, LucideIcon> = {
@@ -16,9 +17,10 @@ const skillIcons: Record<SkillIconName, LucideIcon> = {
 type SkillsProps = {
   section: ContentSection;
   skills: SkillGroup[];
+  source?: PortfolioSource;
 };
 
-export function Skills({ section, skills }: SkillsProps) {
+export function Skills({ section, skills, source = "file" }: SkillsProps) {
   return (
     <Section id={section.id}>
       <Container>
@@ -29,7 +31,7 @@ export function Skills({ section, skills }: SkillsProps) {
           description={section.description}
         />
         {skills.length === 0 ? (
-          <EmptyState>Add skill groups in portfolio.json to show them here.</EmptyState>
+          <EmptyState>{emptySectionMessage(source, "skills")}</EmptyState>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
             {skills.map((group) => {

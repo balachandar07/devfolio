@@ -24,6 +24,11 @@ test("a short password is rejected before the API is called", async ({ page }) =
   await page.getByLabel("Email").fill("short-password@example.com");
   await page.getByLabel("Password").fill("short");
   await page.getByRole("button", { name: "Sign in" }).click();
+  const passwordField = page.getByLabel("Password");
+  await expect(passwordField).toHaveAttribute("aria-invalid", "true");
+  const describedBy = await passwordField.getAttribute("aria-describedby");
+  expect(describedBy).toBeTruthy();
+  await expect(page.locator(`[id="${describedBy}"]`)).toHaveText("Use at least 8 characters");
   await expect(formAlert(page)).toHaveText("Use at least 8 characters");
 });
 

@@ -13,7 +13,13 @@ test("an empty profile cannot be saved", async ({ page }) => {
   await createAccount(page, `e2e-empty-${Date.now()}@example.com`, password);
   await openPanel(page, "Profile");
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(formAlert(page)).toContainText("Enter a value");
+  const name = page.getByLabel("Name");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toHaveAttribute("aria-required", "true");
+  const describedBy = await name.getAttribute("aria-describedby");
+  expect(describedBy).toBeTruthy();
+  await expect(page.locator(`[id="${describedBy}"]`)).toHaveText("Enter a value");
+  await expect(formAlert(page)).toHaveText("Enter a value");
 });
 
 test("whitespace in a required profile field is rejected", async ({ page }) => {
@@ -42,7 +48,11 @@ test("an invalid email is not accepted as an account", async ({ page }) => {
   await page.goto("/builder");
   await page.getByLabel("Email").fill("not-an-email");
   await page.getByLabel("Password").fill(password);
+  await expect(page.getByLabel("Email")).toHaveAttribute("autocomplete", "email");
+  await expect(page.getByLabel("Password")).toHaveAttribute("autocomplete", "current-password");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByLabel("Email")).toHaveJSProperty("validity.valid", false);
+  await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+  await expect(formAlert(page)).toHaveText("Enter an email address");
   await expect(page.getByRole("button", { name: "Publish" })).toHaveCount(0);
 });

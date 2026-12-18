@@ -7,9 +7,16 @@ import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Reveal } from "@/components/ui/Reveal";
+import type { PortfolioSource } from "@/lib/portfolio";
 import type { Portfolio, SectionId } from "@/types/portfolio";
 
-export function PortfolioView({ portfolio }: { portfolio: Portfolio }) {
+export function PortfolioView({
+  portfolio,
+  source = "file",
+}: {
+  portfolio: Portfolio;
+  source?: PortfolioSource;
+}) {
   const renderSection = (id: SectionId): ReactNode => {
     switch (id) {
       case "home":
@@ -24,13 +31,13 @@ export function PortfolioView({ portfolio }: { portfolio: Portfolio }) {
       case "about":
         return <About section={portfolio.sections.about} paragraphs={portfolio.profile.about} />;
       case "skills":
-        return <Skills section={portfolio.sections.skills} skills={portfolio.skills} />;
+        return <Skills section={portfolio.sections.skills} skills={portfolio.skills} source={source} />;
       case "projects":
-        return <Projects section={portfolio.sections.projects} projects={portfolio.projects} />;
+        return <Projects section={portfolio.sections.projects} projects={portfolio.projects} source={source} />;
       case "experience":
-        return <Experience section={portfolio.sections.experience} experience={portfolio.experience} />;
+        return <Experience section={portfolio.sections.experience} experience={portfolio.experience} source={source} />;
       case "education":
-        return <Education section={portfolio.sections.education} education={portfolio.education} />;
+        return <Education section={portfolio.sections.education} education={portfolio.education} source={source} />;
       case "contact":
         return <Contact section={portfolio.sections.contact} profile={portfolio.profile} socials={portfolio.socials} />;
       default: {
